@@ -6,10 +6,28 @@
 import { effectiveUnitCost, profitOf, recipeCost, type CostBasis, type RecipeCost } from './cost.ts'
 import type { Ingredient, Recipe, SweetCostData } from '../types.ts'
 
-/** أساس تسعير مكوّن من آخر سعر مسجّل له. null = لا سعر بعد. */
-export function basisFor(data: SweetCostData, ingredientId: string): CostBasis | null {
+/**
+ * أساس تسعير مكوّن. null = لا سعر بعد.
+ *
+ * مصدران لا ثالث لهما: آخر شراء مسجّل، أو — إن كان المكوّن
+ * مرتبطاً بوصفة — تكلفةُ تلك الوصفة لحظياً. فمن يصنع عجينته
+ * بنفسه تسري عليه زيادةُ الدقيق تلقائياً.
+ *
+ * `visiting` يحمل الوصفات التي ما زال حسابها جارياً، فتُكشف
+ * الدائرة: وصفةٌ تُنتج مكوّناً يدخل فيها — مباشرةً أو عبر وصفة
+ * ثالثة. الدائرة تُعامَل «بلا سعر» لا بحسابٍ لا ينتهي.
+ */
+export function basisFor(
+  data: SweetCostData,
+  ingredientId: string,
+  visiting: ReadonlySet<string> = EMPTY_SET,
+): CostBasis | null {
   const ingredient = data.ingredients.find((i) => i.id === ingredientId)
   if (!ingredient) return null
+
+  if (ingredient.source_recipe_id) {
+    return derivedBasis(data, ingredient, ingredient.source_recipe_id, visiting)
+  }
 
   const latest = data.latest[ingredientId]
   if (!latest || latest.last_price === null) return null
@@ -19,6 +37,43 @@ export function basisFor(data: SweetCostData, ingredientId: string): CostBasis |
     // حجم العبوة وقت الشراء، لا الحجم الحالي — حتى لا يفسد
     // تعديلُ تعريف المكوّن أسعارَه التاريخية.
     packageSize: latest.last_package_size ?? ingredient.package_size,
+    wastePercent: ingredient.waste_percent,
+  }
+}
+
+const EMPTY_SET: ReadonlySet<string> = new Set()
+
+/**
+ * أساس مكوّن تُشتقّ تكلفته من وصفة: دفعةُ الوصفة هي «العبوة».
+ *
+ * سعرها إجمالي تكلفتها، وحجمها ما تنتجه الدفعة بالوحدة الأساسية
+ * — وهو package_size للمكوّن نفسه. ونسبة الهدر تبقى للمكوّن: ما
+ * يضيع من العجينة بعد صنعها غير ما ضاع أثناءه.
+ *
+ * وما نقص حسابه يبقى ناقصاً: وصفةٌ فيها مكوّنٌ بلا سعر لا تعطي
+ * رقماً مطمئنّاً، فنعيد null ليظهر «بلا سعر» بدل كذبةٍ هادئة.
+ */
+function derivedBasis(
+  data: SweetCostData,
+  ingredient: Ingredient,
+  recipeId: string,
+  visiting: ReadonlySet<string>,
+): CostBasis | null {
+  if (visiting.has(recipeId)) return null // دائرة
+
+  const recipe = recipeById(data, recipeId)
+  if (!recipe) return null
+  if (!(ingredient.package_size > 0)) return null
+
+  const next = new Set(visiting)
+  next.add(recipeId)
+
+  const cost = recipeCostFor(data, recipe, next)
+  if (cost.lines.length === 0 || cost.incompleteCount > 0) return null
+
+  return {
+    packagePrice: cost.total,
+    packageSize: ingredient.package_size,
     wastePercent: ingredient.waste_percent,
   }
 }
@@ -46,7 +101,12 @@ export function recipeById(data: SweetCostData, id: string | null): Recipe | nul
 }
 
 /** تكلفة وصفة من الأسعار الحالية — تتغيّر تلقائياً مع كل شراء. */
-export function recipeCostFor(data: SweetCostData, recipe: Recipe): RecipeCost {
+export function recipeCostFor(
+  data: SweetCostData,
+  recipe: Recipe,
+  /** الوصفات الجاري حسابها — لكشف الدوائر. انظر basisFor */
+  visiting: ReadonlySet<string> = EMPTY_SET,
+): RecipeCost {
   const lines = data.recipeItems
     .filter((item) => item.recipe_id === recipe.id)
     .map((item) => {
@@ -56,7 +116,7 @@ export function recipeCostFor(data: SweetCostData, recipe: Recipe): RecipeCost {
         quantity: item.quantity,
         unit: item.unit,
         baseUnit: ingredient?.base_unit ?? 'g',
-        basis: basisFor(data, item.ingredient_id),
+        basis: basisFor(data, item.ingredient_id, visiting),
       }
     })
 

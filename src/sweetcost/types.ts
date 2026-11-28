@@ -26,6 +26,8 @@ export interface Ingredient {
   id: string
   name: string
   purchase_unit: Unit
+  /** حين يُضبط: التكلفة تُحسب من هذه الوصفة لا من آخر شراء */
+  source_recipe_id: string | null
   base_unit: BaseUnit
   package_size: number
   waste_percent: number

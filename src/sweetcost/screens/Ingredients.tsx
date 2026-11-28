@@ -44,6 +44,8 @@ interface FormState {
   packageSize: string
   wastePercent: string
   supplierId: string
+  /** وصفة تُشتقّ منها التكلفة بدل الشراء. '' = يُشترى */
+  sourceRecipeId: string
 }
 
 const EMPTY_FORM: FormState = {
@@ -53,6 +55,7 @@ const EMPTY_FORM: FormState = {
   packageSize: '',
   wastePercent: '0',
   supplierId: '',
+  sourceRecipeId: '',
 }
 
 export default function IngredientsScreen({ data, reload, onError }: ScreenProps) {
@@ -91,6 +94,7 @@ export default function IngredientsScreen({ data, reload, onError }: ScreenProps
       ),
       wastePercent: String(ingredient.waste_percent),
       supplierId: ingredient.supplier_id ?? '',
+      sourceRecipeId: ingredient.source_recipe_id ?? '',
     })
     setFormError(null)
     setShowForm(true)
@@ -118,6 +122,7 @@ export default function IngredientsScreen({ data, reload, onError }: ScreenProps
       package_size: packageSize,
       waste_percent: waste,
       supplier_id: form.supplierId || null,
+      source_recipe_id: form.sourceRecipeId || null,
     }
   }
 
@@ -320,18 +325,41 @@ export default function IngredientsScreen({ data, reload, onError }: ScreenProps
             </Field>
 
             <Field
-              label="حجم العبوة"
+              label={form.sourceRecipeId ? 'ما تنتجه الدفعة' : 'حجم العبوة'}
               htmlFor="f-size"
               hint={
-                form.purchaseUnit === 'pack'
-                  ? `عدد الـ${BASE_UNIT_LABELS[form.baseUnit]} داخل العلبة`
-                  : `بوحدة ${UNIT_LABELS[form.purchaseUnit]}`
+                form.sourceRecipeId
+                  ? `كم ${UNIT_LABELS[form.purchaseUnit]} تُخرج الدفعة الواحدة — عليه تُقسَّم تكلفتها`
+                  : form.purchaseUnit === 'pack'
+                    ? `عدد الـ${BASE_UNIT_LABELS[form.baseUnit]} داخل العلبة`
+                    : `بوحدة ${UNIT_LABELS[form.purchaseUnit]}`
               }
             >
               <NumberInput
                 id="f-size"
                 value={form.packageSize}
                 onChange={(v) => setForm({ ...form, packageSize: v })}
+              />
+            </Field>
+
+            <Field
+              label="مصدر التكلفة"
+              htmlFor="f-source"
+              hint={
+                form.sourceRecipeId
+                  ? 'التكلفة تُحسب من الوصفة لحظياً — أسعار الشراء المسجّلة لهذا المكوّن تُتجاهَل'
+                  : 'آخر سعر شراء مسجّل'
+              }
+            >
+              <Select
+                id="f-source"
+                value={form.sourceRecipeId}
+                onChange={(v) => setForm({ ...form, sourceRecipeId: v })}
+                placeholder="يُشترى جاهزاً"
+                options={data.recipes.map((r) => ({
+                  value: r.id,
+                  label: `يُصنع بوصفة «${r.name}»`,
+                }))}
               />
             </Field>
 

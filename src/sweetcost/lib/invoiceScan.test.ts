@@ -108,6 +108,7 @@ function ing(id: string, name: string): Ingredient {
     package_size: 25000,
     waste_percent: 0,
     supplier_id: null,
+    source_recipe_id: null,
     created_at: '',
     updated_at: '',
   }

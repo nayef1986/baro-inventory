@@ -137,7 +137,13 @@ export async function deleteSupplier(id: string): Promise<void> {
 
 export type IngredientInput = Pick<
   Ingredient,
-  'name' | 'purchase_unit' | 'base_unit' | 'package_size' | 'waste_percent' | 'supplier_id'
+  | 'name'
+  | 'purchase_unit'
+  | 'base_unit'
+  | 'package_size'
+  | 'waste_percent'
+  | 'supplier_id'
+  | 'source_recipe_id'
 >
 
 export async function saveIngredient(input: IngredientInput, id?: string): Promise<string> {
