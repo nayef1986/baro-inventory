@@ -6,6 +6,9 @@ import { useRef, useState } from 'react'
 
 import type { ScreenProps } from '../App.tsx'
 import {
+  ACTION_ICONS,
+  ActionButton,
+  ActionGroup,
   Button,
   Card,
   CardTitle,
@@ -16,10 +19,7 @@ import {
   PageHeader,
   ReadOnlyValue,
   Select,
-  Table,
-  Td,
   TextInput,
-  Th,
 } from '../components/UI.tsx'
 import {
   deletePurchase,
@@ -38,10 +38,19 @@ import {
 import { arabicDateShort, money, todayISO } from '../lib/format.ts'
 import { dbErrorMessage } from '../lib/supabase.ts'
 import { BASE_UNIT_LABELS, UNIT_LABELS, baseToPackageSize, packageSizeToBase } from '../lib/units.ts'
-import type { Supplier } from '../types.ts'
+import type { Purchase, Supplier } from '../types.ts'
+
+/** تمييز العدد: بند واحد، بندان، ٣-١٠ بنود، ١١+ بنداً */
+function countLabel(count: number): string {
+  if (count === 1) return 'بند واحد'
+  if (count === 2) return 'بندان'
+  if (count <= 10) return `${count} بنود`
+  return `${count} بنداً`
+}
 
 export default function SuppliersScreen({ data, reload, onError }: ScreenProps) {
   const [showPurchase, setShowPurchase] = useState(false)
+  const [editingPurchase, setEditingPurchase] = useState<Purchase | null>(null)
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null)
   const [showSupplier, setShowSupplier] = useState(false)
 
@@ -73,7 +82,13 @@ export default function SuppliersScreen({ data, reload, onError }: ScreenProps) 
         title="الموردين والمشتريات"
         subtitle={`${data.suppliers.length} مورد · إجمالي المشتريات المسجّلة ${money(periodTotal)} ر.س`}
         action={
-          <Button onClick={() => setShowPurchase(true)} disabled={data.ingredients.length === 0}>
+          <Button
+            onClick={() => {
+              setEditingPurchase(null)
+              setShowPurchase(true)
+            }}
+            disabled={data.ingredients.length === 0}
+          >
             تسجيل فاتورة شراء
           </Button>
         }
@@ -91,59 +106,79 @@ export default function SuppliersScreen({ data, reload, onError }: ScreenProps) 
               hint="سجّل أول فاتورة — وسيتحدّث سعر المكوّن وتكلفة كل وصفة تستخدمه."
             />
           ) : (
-            <Table>
-              <thead>
-                <tr>
-                  <Th className="ps-5">الفاتورة</Th>
-                  <Th>التاريخ</Th>
-                  <Th>المورد</Th>
-                  <Th>البنود</Th>
-                  <Th>الإجمالي</Th>
-                  <Th className="pe-5" />
-                </tr>
-              </thead>
-              <tbody>
-                {data.purchases.map((purchase) => {
-                  const items = data.purchaseItems.filter((i) => i.purchase_id === purchase.id)
-                  const total = items.reduce((s, i) => s + i.total_price, 0)
-                  const supplier = data.suppliers.find((s) => s.id === purchase.supplier_id)
+            <div className="flex flex-col gap-3 px-4 pb-4 sm:px-5 sm:pb-5">
+              {data.purchases.map((purchase) => {
+                const items = data.purchaseItems.filter((i) => i.purchase_id === purchase.id)
+                const total = items.reduce((s, i) => s + i.total_price, 0)
+                const supplier = data.suppliers.find((s) => s.id === purchase.supplier_id)
 
-                  return (
-                    <tr key={purchase.id} className="hover:bg-cream align-top">
-                      <Td className="ps-5 num">{purchase.invoice_no ?? '—'}</Td>
-                      <Td className="text-soft">{arabicDateShort(purchase.purchased_on)}</Td>
-                      <Td>{supplier?.name ?? '—'}</Td>
-                      <Td>
-                        <ul className="list-none m-0 p-0 flex flex-col gap-1">
-                          {items.map((item) => {
-                            const ingredient = data.ingredients.find((x) => x.id === item.ingredient_id)
-                            return (
-                              <li key={item.id} className="text-[13px]">
-                                <span className="font-semibold">{ingredient?.name ?? 'مكوّن محذوف'}</span>
-                                <span className="text-muted num">
-                                  {' '}
-                                  — {item.quantity} × {money(item.package_price)}
-                                </span>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      </Td>
-                      <Td className="num font-semibold">{money(total)}</Td>
-                      <Td className="pe-5">
-                        <Button
-                          variant="ghost"
-                          className="!px-2.5 !text-[13px] !text-bad"
+                return (
+                  <article
+                    key={purchase.id}
+                    className="rounded-2xl border border-line bg-surface overflow-hidden"
+                  >
+                    <header className="flex items-start justify-between gap-3 px-4 py-3 bg-cream border-b border-line">
+                      <div className="min-w-0">
+                        <div className="num font-semibold text-[14.5px]">
+                          {purchase.invoice_no ?? 'فاتورة بلا رقم'}
+                        </div>
+                        <div className="text-[12.5px] text-muted mt-1 leading-relaxed">
+                          {arabicDateShort(purchase.purchased_on)}
+                          {supplier ? ` — ${supplier.name}` : ''}
+                        </div>
+                      </div>
+                      <div className="num font-bold text-[18px] shrink-0">{money(total)}</div>
+                    </header>
+
+                    <ul className="list-none m-0 p-0">
+                      {items.map((item) => {
+                        const ingredient = data.ingredients.find((x) => x.id === item.ingredient_id)
+                        return (
+                          <li
+                            key={item.id}
+                            className="flex items-baseline justify-between gap-3 px-4 py-2.5 border-b border-line-soft last:border-b-0"
+                          >
+                            <span className="text-[13.5px] font-medium min-w-0">
+                              {ingredient?.name ?? 'مكوّن محذوف'}
+                            </span>
+                            <span className="flex items-baseline gap-3 shrink-0">
+                              <span className="num text-[12.5px] text-muted">
+                                {round(item.quantity, 2)}
+                                {ingredient ? ` ${UNIT_LABELS[ingredient.purchase_unit]}` : ''} ×{' '}
+                                {money(item.package_price)}
+                              </span>
+                              <span className="num text-[13.5px] font-semibold">
+                                {money(item.total_price)}
+                              </span>
+                            </span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+
+                    <footer className="flex items-center justify-between gap-3 px-4 py-2.5 bg-cream border-t border-line">
+                      <span className="text-[12.5px] text-muted">{countLabel(items.length)}</span>
+                      <ActionGroup>
+                        <ActionButton
+                          icon={ACTION_ICONS.edit}
+                          label="تعديل"
+                          onClick={() => {
+                            setEditingPurchase(purchase)
+                            setShowPurchase(true)
+                          }}
+                        />
+                        <ActionButton
+                          icon={ACTION_ICONS.remove}
+                          label="حذف"
+                          tone="danger"
                           onClick={() => void removePurchase(purchase.id, purchase.invoice_no)}
-                        >
-                          حذف
-                        </Button>
-                      </Td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </Table>
+                        />
+                      </ActionGroup>
+                    </footer>
+                  </article>
+                )
+              })}
+            </div>
           )}
         </Card>
 
@@ -223,9 +258,14 @@ export default function SuppliersScreen({ data, reload, onError }: ScreenProps) 
       {showPurchase ? (
         <PurchaseModal
           data={data}
-          onClose={() => setShowPurchase(false)}
+          purchase={editingPurchase}
+          onClose={() => {
+            setShowPurchase(false)
+            setEditingPurchase(null)
+          }}
           onSaved={async () => {
             setShowPurchase(false)
+            setEditingPurchase(null)
             await reload()
           }}
         />
@@ -303,6 +343,8 @@ function SupplierModal({
 // ─── نموذج فاتورة الشراء ─────────────────────────────────────
 
 interface DraftLine {
+  /** معرّف البند المحفوظ — غيابه يعني بنداً جديداً */
+  id?: string
   ingredientId: string
   quantity: string
   packageSize: string
@@ -311,36 +353,68 @@ interface DraftLine {
 
 function PurchaseModal({
   data,
+  purchase,
   onClose,
   onSaved,
 }: {
   data: ScreenProps['data']
+  /** فاتورة قائمة تُعدَّل، أو null لفاتورة جديدة */
+  purchase: Purchase | null
   onClose: () => void
   onSaved: () => Promise<void>
 }) {
   const firstIngredient = data.ingredients[0]
-  const [supplierId, setSupplierId] = useState('')
-  const [invoiceNo, setInvoiceNo] = useState('')
-  const [date, setDate] = useState(todayISO())
-  const [lines, setLines] = useState<DraftLine[]>([
-    {
-      ingredientId: firstIngredient?.id ?? '',
-      quantity: '1',
-      packageSize: firstIngredient
-        ? String(
-            round(
-              baseToPackageSize(
-                firstIngredient.package_size,
-                firstIngredient.purchase_unit,
-                firstIngredient.base_unit,
+  const [supplierId, setSupplierId] = useState(purchase?.supplier_id ?? '')
+  const [invoiceNo, setInvoiceNo] = useState(purchase?.invoice_no ?? '')
+  const [date, setDate] = useState(purchase?.purchased_on ?? todayISO())
+  const [lines, setLines] = useState<DraftLine[]>(() => {
+    if (purchase) {
+      const saved = data.purchaseItems
+        .filter((i) => i.purchase_id === purchase.id)
+        .map((item) => {
+          const ingredient = data.ingredients.find((x) => x.id === item.ingredient_id)
+          return {
+            id: item.id,
+            ingredientId: item.ingredient_id,
+            quantity: String(round(item.quantity, 4)),
+            // المخزَّن بالوحدة الأساسية، والمعروض بوحدة الشراء
+            packageSize: ingredient
+              ? String(
+                  round(
+                    baseToPackageSize(
+                      item.package_size,
+                      ingredient.purchase_unit,
+                      ingredient.base_unit,
+                    ),
+                    4,
+                  ),
+                )
+              : String(item.package_size),
+            packagePrice: String(round(item.package_price, 4)),
+          }
+        })
+      if (saved.length > 0) return saved
+    }
+    return [
+      {
+        ingredientId: firstIngredient?.id ?? '',
+        quantity: '1',
+        packageSize: firstIngredient
+          ? String(
+              round(
+                baseToPackageSize(
+                  firstIngredient.package_size,
+                  firstIngredient.purchase_unit,
+                  firstIngredient.base_unit,
+                ),
+                4,
               ),
-              4,
-            ),
-          )
-        : '',
-      packagePrice: '',
-    },
-  ])
+            )
+          : '',
+        packagePrice: '',
+      },
+    ]
+  })
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [scanning, setScanning] = useState(false)
@@ -436,6 +510,7 @@ function PurchaseModal({
       if (packageSize === null || packageSize <= 0) return setError(`البند ${index + 1}: وحدة الشراء غير متوافقة.`)
 
       parsed.push({
+        id: line.id,
         ingredient_id: ingredient.id,
         quantity,
         package_size: packageSize,
@@ -453,6 +528,7 @@ function PurchaseModal({
           notes: null,
         },
         parsed,
+        purchase?.id,
       )
       await onSaved()
     } catch (e) {
@@ -464,7 +540,7 @@ function PurchaseModal({
 
   return (
     <Modal
-      title="فاتورة شراء جديدة"
+      title={purchase ? `تعديل فاتورة الشراء ${purchase.invoice_no ?? ''}`.trim() : 'فاتورة شراء جديدة'}
       onClose={onClose}
       footer={
         <>
