@@ -218,3 +218,38 @@ test('المكوّن غير المرتبط بوصفة يبقى على سعر ا�
   const data = dough()
   assert.ok(Math.abs(unitCostFor(data, 'flour') - 0.002) < 1e-9)
 })
+
+// ─── مشتقّان في وصفة واحدة ───────────────────────────────────
+
+test('وصفة تجمع مشتقَّين — عجينة وخلطة — يُحسبان معاً', () => {
+  const data = dough()
+
+  // خلطة التارت: بيكان + زبدة، دفعتها 740 جراماً
+  data.ingredients.push(ing('pecan', 'بيكان', 1000), ing('filling', 'خلطة التارت', 740, 'r-filling'))
+  data.latest.pecan = latest('pecan', 80, 1000) // 0.08 / جرام
+  data.recipes.push(recipe('r-filling', 'خلطة التارت'))
+  data.recipeItems.push(item('r-filling', 'pecan', 500), item('r-filling', 'butter', 240))
+
+  // 500×0.08 + 240×0.058 = 40 + 13.92 = 53.92 للدفعة
+  assert.ok(Math.abs(basisFor(data, 'filling')!.packagePrice - 53.92) < 1e-9)
+
+  // تارت يستعمل الاثنين
+  data.recipes.push(recipe('r-tart', 'تارت البيكان', 12))
+  data.recipeItems.push(item('r-tart', 'dough', 288), item('r-tart', 'filling', 370))
+
+  const cost = recipeCostFor(data, data.recipes[2]!)
+  const expected = 288 * (62 / 3620) + 370 * (53.92 / 740)
+  assert.equal(cost.incompleteCount, 0)
+  assert.ok(Math.abs(cost.total - expected) < 1e-9)
+})
+
+test('نقص في خلطة واحدة لا يُسقط حساب الأخرى', () => {
+  const data = dough()
+  data.ingredients.push(ing('filling', 'خلطة', 500, 'r-filling'), ing('x', 'مكوّن بلا سعر', 100))
+  data.recipes.push(recipe('r-filling', 'خلطة'), recipe('r-tart', 'تارت', 1))
+  data.recipeItems.push(item('r-filling', 'x', 10), item('r-tart', 'dough', 100), item('r-tart', 'filling', 50))
+
+  const cost = recipeCostFor(data, data.recipes[2]!)
+  assert.equal(cost.incompleteCount, 1) // الخلطة وحدها
+  assert.ok(Math.abs(cost.total - 100 * (62 / 3620)) < 1e-9) // العجينة محسوبة
+})
