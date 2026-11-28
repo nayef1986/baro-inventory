@@ -27,7 +27,7 @@ import { basisFor, recipeCostFor } from '../lib/derive.ts'
 import { money, percent, unitPrice } from '../lib/format.ts'
 import { dbErrorMessage } from '../lib/supabase.ts'
 import { UNIT_LABELS, unitsFor } from '../lib/units.ts'
-import type { Recipe, Unit } from '../types.ts'
+import type { Ingredient, Recipe, Unit } from '../types.ts'
 
 interface DraftLine {
   key: string
@@ -220,11 +220,28 @@ function RecipeEditor({
     setLines((prev) => prev.map((line) => (line.key === key ? { ...line, ...patch } : line)))
   }
 
+  /**
+   * وحدة السطر الافتراضية هي **وحدة الشراء**.
+   *
+   * كانت أول وحدة متاحة، وترتيبها يضع الكبرى أولاً: فالمكوّن
+   * الموزون بالجرام يُفتح على «كجم» والمقيس بالمل على «لتر» —
+   * ألف ضعف. وصاحب المتجر يكتب الرقم كما اشتراه، فمن اشترى
+   * بالجرام يكتب جراماً.
+   *
+   * ووحدة شراء لا تتحوّل إلى الأساسية (علبة نسكافيه مثلاً، حجمها
+   * يختلف) تسقط إلى الوحدة الأساسية: أصغر وحدة وأسلمها، ولا
+   * تحتاج تحويلاً.
+   */
+  function defaultUnitFor(ingredient: Ingredient): Unit {
+    const allowed = unitsFor(ingredient.base_unit)
+    return allowed.includes(ingredient.purchase_unit) ? ingredient.purchase_unit : ingredient.base_unit
+  }
+
   function onIngredientChange(key: string, ingredientId: string) {
     const ingredient = data.ingredients.find((i) => i.id === ingredientId)
     updateLine(key, {
       ingredientId,
-      unit: ingredient ? (unitsFor(ingredient.base_unit)[0] ?? '') : '',
+      unit: ingredient ? defaultUnitFor(ingredient) : '',
     })
   }
 
@@ -336,7 +353,7 @@ function RecipeEditor({
 
                 return (
                   <tr key={line.key}>
-                    <Td className="ps-5 min-w-[160px]">
+                    <Td className="ps-5 min-w-[172px]">
                       <label htmlFor={`rl-ing-${line.key}`} className="sr-only">
                         المكون
                       </label>
@@ -348,7 +365,7 @@ function RecipeEditor({
                         options={data.ingredients.map((i) => ({ value: i.id, label: i.name }))}
                       />
                     </Td>
-                    <Td className="w-[110px]">
+                    <Td className="w-[116px] min-w-[116px]">
                       <label htmlFor={`rl-qty-${line.key}`} className="sr-only">
                         الكمية
                       </label>
@@ -358,7 +375,7 @@ function RecipeEditor({
                         onChange={(v) => updateLine(line.key, { quantity: v })}
                       />
                     </Td>
-                    <Td className="w-[110px]">
+                    <Td className="w-[132px] min-w-[132px]">
                       <label htmlFor={`rl-unit-${line.key}`} className="sr-only">
                         الوحدة
                       </label>
