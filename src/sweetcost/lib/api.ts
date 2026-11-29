@@ -203,14 +203,10 @@ type PurchaseHeader = Pick<Purchase, 'supplier_id' | 'invoice_no' | 'purchased_o
 /**
  * يحفظ فاتورة شراء — جديدةً أو معدَّلة.
  *
- * ⚠️ **سجل السعر يُزامَن هنا لا في القاعدة.** محفّز القاعدة يُنشئ
- * سجل سعر عند **إدراج** بندٍ فقط، ولا يفعل شيئاً عند تعديله أو
- * حذفه. فلو اكتفينا بتعديل البند لبقي سجله القديم وأُضيف آخر،
- * فصار في تاريخ المكوّن سعران لعملية شراء واحدة: الأحدث يحكم
- * التكلفة، والقائمة تعرض شراءً لم يحدث.
- *
- * فالبند المعدَّل يُحدَّث سجله، والمحذوف يُحذف سجله، والجديد
- * يتكفّل به المحفّز. و`unit_cost` عمودٌ محسوب فيتبع وحده.
+ * سجلّات الأسعار ليست من شغل هذه الدالة: محفّزات القاعدة
+ * (‏0014) تُنشئ السجل مع البند وتُحدّثه معه وتحذفه معه. ولو
+ * زامنّاها هنا أيضاً لصار للأمر الواحد موضعان يتباعدان عند أول
+ * تعديل. انظر supabase/migrations/0014_purchase_item_price_sync.sql
  */
 export async function savePurchase(
   header: PurchaseHeader,
@@ -252,17 +248,9 @@ async function editPurchase(
   const kept = new Set(lines.map((l) => l.id).filter((x): x is string => Boolean(x)))
   const removed = ((existing ?? []) as { id: string }[]).map((r) => r.id).filter((x) => !kept.has(x))
 
-  // السعر قبل البند: العكس يترك سجلاً يتيماً بلا مرجع يُعرف به
   if (removed.length > 0) {
-    const { error } = await sb
-      .from('sc_ingredient_prices')
-      .delete()
-      .in('purchase_item_id', removed)
-      .eq('source', 'purchase')
+    const { error } = await sb.from('sc_purchase_items').delete().in('id', removed)
     if (error) throw error
-
-    const { error: itemError } = await sb.from('sc_purchase_items').delete().in('id', removed)
-    if (itemError) throw itemError
   }
 
   for (const line of lines) {
@@ -276,19 +264,6 @@ async function editPurchase(
 
     const { error } = await sb.from('sc_purchase_items').update(values).eq('id', lineId)
     if (error) throw error
-
-    // يُحدَّث ولو لم يتغيّر البند: تاريخ الفاتورة نفسه قد تغيّر
-    const { error: priceError } = await sb
-      .from('sc_ingredient_prices')
-      .update({
-        ingredient_id: values.ingredient_id,
-        package_size: values.package_size,
-        package_price: values.package_price,
-        purchase_date: header.purchased_on,
-      })
-      .eq('purchase_item_id', lineId)
-      .eq('source', 'purchase')
-    if (priceError) throw priceError
   }
 }
 

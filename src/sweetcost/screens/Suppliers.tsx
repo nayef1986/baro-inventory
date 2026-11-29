@@ -67,7 +67,12 @@ export default function SuppliersScreen({ data, reload, onError }: ScreenProps) 
   }
 
   async function removePurchase(id: string, invoice: string | null) {
-    if (!window.confirm(`حذف الفاتورة ${invoice ?? ''}؟ سجلات الأسعار المرتبطة تبقى محفوظة.`)) return
+    if (
+      !window.confirm(
+        `حذف الفاتورة ${invoice ?? ''}؟ تُحذف معها أسعارُ بنودها، فقد يعود مكوّنٌ «بلا سعر».`,
+      )
+    )
+      return
     try {
       await deletePurchase(id)
       await reload()
