@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ScreenProps } from '../App.tsx'
 import { InvoiceCapture, InvoicePrint } from '../components/InvoicePrint.tsx'
 import { PdfReadyModal } from '../components/PdfReady.tsx'
+import { TransferModal } from '../components/TransferModal.tsx'
 import { StatementCapture, StatementPrint } from '../components/StatementPrint.tsx'
 import {
   ACTION_ICONS,
@@ -137,6 +138,7 @@ export default function InvoicesScreen({ data, reload, onError }: ScreenProps) {
   const [showStore, setShowStore] = useState(false)
   const [showCustomers, setShowCustomers] = useState(false)
   const [showStatement, setShowStatement] = useState(false)
+  const [showTransfer, setShowTransfer] = useState(false)
   const [printId, setPrintId] = useState<string | null>(null)
   const [payFor, setPayFor] = useState<SalesInvoice | null>(null)
   // الفاتورة التي تُصوَّر الآن إلى PDF، ووجهتها، والعقدة التي تحمل
@@ -286,6 +288,13 @@ export default function InvoicesScreen({ data, reload, onError }: ScreenProps) {
         subtitle={`${data.invoices.length} فاتورة · ${data.settings.store_name}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => setShowTransfer(true)}
+              disabled={dues.outstanding <= 0}
+            >
+              استلام حوالة
+            </Button>
             <Button variant="secondary" onClick={() => setShowCustomers(true)}>
               العملاء
             </Button>
@@ -540,6 +549,18 @@ export default function InvoicesScreen({ data, reload, onError }: ScreenProps) {
           totals={data.invoiceTotals[pdfInvoice.id]}
           customer={data.customers.find((c) => c.id === pdfInvoice.customer_id) ?? null}
           settings={data.settings}
+        />
+      ) : null}
+
+      {showTransfer ? (
+        <TransferModal
+          data={data}
+          onClose={() => setShowTransfer(false)}
+          onSaved={async () => {
+            setShowTransfer(false)
+            await reload()
+          }}
+          onError={onError}
         />
       ) : null}
 

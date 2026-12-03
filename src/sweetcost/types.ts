@@ -151,6 +151,8 @@ export interface InvoicePayment {
   amount: number
   method: PaymentMethod
   note: string | null
+  /** يجمع صفوف حوالةٍ واحدة. null = دفعة على فاتورة بعينها */
+  batch_id: string | null
   created_at: string
 }
 

@@ -36,7 +36,16 @@ function tot(id: string, total: number): InvoiceTotals {
 }
 
 function pay(id: string, invoiceId: string, on: string, amount: number): InvoicePayment {
-  return { id, invoice_id: invoiceId, paid_on: on, amount, method: 'cash', note: null, created_at: '' }
+  return {
+    id,
+    invoice_id: invoiceId,
+    paid_on: on,
+    amount,
+    method: 'cash',
+    note: null,
+    batch_id: null,
+    created_at: '',
+  }
 }
 
 const SEP = { from: '2026-09-01', to: '2026-09-30' }

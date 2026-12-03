@@ -512,3 +512,35 @@ export async function deletePayment(id: string): Promise<void> {
   const { error } = await sb.from('sc_invoice_payments').delete().eq('id', id)
   if (error) throw error
 }
+
+/**
+ * يسجّل حوالةً واحدة موزّعةً على فواتير العميل.
+ *
+ * التوزيع نفسه في lib/allocate.ts — هنا الكتابة فقط. وكل الصفوف
+ * تحمل batch_id واحداً، فتُعرف حوالةً واحدة وتُحذف بضغطة.
+ *
+ * والإدراج دفعةً واحدة لا صفاً صفاً: لو انقطع الاتصال في منتصف
+ * حلقةٍ لبقي نصف الحوالة مسجّلاً ونصفها لا، وصاحب المتجر لا
+ * يدري أين وقف.
+ */
+export async function saveTransfer(
+  rows: { invoice_id: string; amount: number }[],
+  shared: Pick<InvoicePayment, 'paid_on' | 'method' | 'note'>,
+): Promise<string> {
+  const sb = requireClient()
+  const batchId = crypto.randomUUID()
+
+  const { error } = await sb
+    .from('sc_invoice_payments')
+    .insert(rows.map((row) => ({ ...row, ...shared, batch_id: batchId })))
+  if (error) throw error
+
+  return batchId
+}
+
+/** يحذف الحوالة كاملةً — كل الدفعات التي تفرّعت عنها */
+export async function deleteTransfer(batchId: string): Promise<void> {
+  const sb = requireClient()
+  const { error } = await sb.from('sc_invoice_payments').delete().eq('batch_id', batchId)
+  if (error) throw error
+}
