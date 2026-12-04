@@ -617,7 +617,7 @@ function PurchaseModal({
             : ''
 
           return (
-            <div key={index} className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end bg-cream rounded-xl p-3">
+            <div key={index} className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-start bg-cream rounded-xl p-3">
               <div className="col-span-2 sm:col-span-2">
                 <Field label="المكون" htmlFor={`pl-ing-${index}`}>
                   <Select

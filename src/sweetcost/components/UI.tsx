@@ -314,7 +314,7 @@ export function Select<T extends string>({
       id={id}
       value={value}
       onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value as T)}
-      className={FIELD_CLASS}
+      className={`${FIELD_CLASS} select-field`}
     >
       {placeholder ? <option value="">{placeholder}</option> : null}
       {options.map((o) => (

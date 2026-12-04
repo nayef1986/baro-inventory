@@ -770,10 +770,7 @@ function InvoiceForm({
             value={customerId}
             onChange={setCustomerId}
             placeholder="عميل نقدي"
-            options={[
-              { value: ALL_CUSTOMERS, label: 'كل العملاء — تقرير الشهر' },
-              ...data.customers.map((c) => ({ value: c.id, label: c.name })),
-            ]}
+            options={data.customers.map((c) => ({ value: c.id, label: c.name }))}
           />
         </Field>
         <Field label="تاريخ الإصدار" htmlFor="in-date">
@@ -824,7 +821,7 @@ function InvoiceForm({
 
       <div className="flex flex-col gap-3">
         {lines.map((line, index) => (
-          <div key={line.key} className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end bg-cream rounded-xl p-3">
+          <div key={line.key} className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-start bg-cream rounded-xl p-3">
             <div className="col-span-2">
               <Field label="المنتج" htmlFor={`il-r-${line.key}`}>
                 <Select
@@ -1465,7 +1462,10 @@ function StatementModal({
             value={customerId}
             onChange={setCustomerId}
             placeholder="عميل نقدي"
-            options={data.customers.map((c) => ({ value: c.id, label: c.name }))}
+            options={[
+              { value: ALL_CUSTOMERS, label: 'كل العملاء — تقرير الشهر' },
+              ...data.customers.map((c) => ({ value: c.id, label: c.name })),
+            ]}
           />
         </Field>
         <Field label="الشهر" htmlFor="st-month">
