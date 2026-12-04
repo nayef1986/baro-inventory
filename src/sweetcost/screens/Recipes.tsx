@@ -310,15 +310,19 @@ function RecipeEditor({
             <Field label="وحدة البيع" htmlFor="r-unitlabel" hint="قطعة، حبة، كوب…">
               <TextInput id="r-unitlabel" value={yieldUnitLabel} onChange={setYieldUnitLabel} />
             </Field>
-            <Field label={`عدد الـ${yieldUnitLabel || 'قطع'}`} htmlFor="r-yield" hint={`في الـ${batchLabel || 'وعاء'}`}>
+            <Field
+              label="عدد الوحدات"
+              htmlFor="r-yield"
+              hint={`${yieldUnitLabel || 'قطعة'} في ${batchLabel || 'الوعاء'}`}
+            >
               <NumberInput id="r-yield" value={yieldUnits} onChange={setYieldUnits} />
             </Field>
-            <Field label={`سعر بيع الـ${yieldUnitLabel || 'قطعة'}`} htmlFor="r-price">
+            <Field label="سعر البيع" htmlFor="r-price" hint={`لكل ${yieldUnitLabel || 'قطعة'}`}>
               <NumberInput id="r-price" value={sellPrice} onChange={setSellPrice} step="0.25" />
             </Field>
           </div>
           <p className="m-0 mt-3 text-[12.5px] text-muted leading-relaxed">
-            {batchLabel || 'وعاء'} واحدة فيها {yieldValue} {yieldUnitLabel || 'قطعة'}، وتُباع بـ{' '}
+            {batchLabel || 'الوعاء'} فيها {yieldValue} {yieldUnitLabel || 'قطعة'}، وتُباع بـ{' '}
             <span className="num">{money(price * yieldValue)}</span> ر.س.
           </p>
         </Card>
@@ -420,7 +424,7 @@ function RecipeEditor({
             <tfoot>
               <tr className="bg-cream">
                 <td colSpan={4} className="px-5 py-3.5 text-right text-[14.5px] font-bold border-t border-line">
-                  {`إجمالي تكلفة الـ${batchLabel || 'وصفة'}`}
+                  {`إجمالي تكلفة ${batchLabel || 'الوصفة'}`}
                 </td>
                 <td className="px-3 py-3.5 text-right text-[17px] font-bold num border-t border-line" colSpan={2}>
                   {money(cost.total)}
@@ -443,10 +447,10 @@ function RecipeEditor({
         <h2 className="m-0 text-[16.5px] font-bold text-honey">التكلفة والربح</h2>
 
         <dl className="m-0 flex flex-col gap-2.5">
-          <Row label={`تكلفة الـ${batchLabel || 'وصفة'}`} value={money(cost.total)} />
-          <Row label={`عدد الـ${yieldUnitLabel || 'قطع'} في الـ${batchLabel || 'وعاء'}`} value={String(yieldValue)} />
-          <Row label={`تكلفة الـ${yieldUnitLabel || 'قطعة'}`} value={money(cost.perUnit)} bordered />
-          <Row label={`سعر بيع الـ${yieldUnitLabel || 'قطعة'}`} value={money(price)} />
+          <Row label={`تكلفة ${batchLabel || 'الوصفة'}`} value={money(cost.total)} />
+          <Row label="عدد الوحدات" value={String(yieldValue)} />
+          <Row label="تكلفة الوحدة" value={money(cost.perUnit)} bordered />
+          <Row label="سعر البيع" value={money(price)} />
         </dl>
 
         <div className="bg-bark-2 rounded-xl p-4">
@@ -464,7 +468,7 @@ function RecipeEditor({
         </div>
 
         <dl className="m-0">
-          <Row label={`إجمالي بيع الـ${batchLabel || 'وصفة'}`} value={money(price * yieldValue)} bordered />
+          <Row label={`إجمالي بيع ${batchLabel || 'الوصفة'}`} value={money(price * yieldValue)} bordered />
         </dl>
 
         {p.profit < 0 && price > 0 ? (
