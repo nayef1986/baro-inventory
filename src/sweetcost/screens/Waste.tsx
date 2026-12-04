@@ -162,9 +162,11 @@ export default function WasteScreen({ data, reload, onError }: ScreenProps) {
       ) : (
         <Card>
           <div className="grid grid-cols-2 sm:grid-cols-6 gap-4">
-            <Field label="التاريخ" htmlFor="wa-date">
-              <TextInput id="wa-date" type="date" value={date} onChange={setDate} />
-            </Field>
+            <div className="col-span-2 sm:col-span-1">
+              <Field label="التاريخ" htmlFor="wa-date">
+                <TextInput id="wa-date" type="date" value={date} onChange={setDate} />
+              </Field>
+            </div>
 
             <Field label="النوع" htmlFor="wa-kind">
               <Select
