@@ -219,7 +219,11 @@ export default function IngredientsScreen({ data, reload, onError }: ScreenProps
                         </span>
                       </Td>
                       <Td className="num">
-                        {packageLabel(ingredient.package_size, ingredient.purchase_unit, ingredient.base_unit)}
+                        {packageLabel(
+                          latest?.last_package_size ?? ingredient.package_size,
+                          ingredient.purchase_unit,
+                          ingredient.base_unit,
+                        )}
                       </Td>
                       <Td className="num">
                         {latest?.last_price != null ? money(latest.last_price) : <Pill tone="warn">بلا سعر</Pill>}
@@ -434,11 +438,19 @@ function PriceHistory({
           <div className="mt-1 text-[19px] font-bold num">
             {latest?.last_price != null ? money(latest.last_price) : '—'}
           </div>
+          <div className="text-[11.5px] text-muted mt-0.5 num">
+            {latest?.last_package_size != null
+              ? packageLabel(latest.last_package_size, ingredient.purchase_unit, ingredient.base_unit)
+              : '—'}
+          </div>
         </div>
         <div className="flex-1 bg-cream rounded-xl px-3 py-2.5">
-          <div className="text-[11.5px] text-muted">متوسط سعر الشراء</div>
+          <div className="text-[11.5px] text-muted">متوسط تكلفة الوحدة</div>
           <div className="mt-1 text-[19px] font-bold num">
-            {latest?.avg_price != null ? money(latest.avg_price) : '—'}
+            {latest?.avg_unit_cost != null ? unitPrice(latest.avg_unit_cost) : '—'}
+          </div>
+          <div className="text-[11.5px] text-muted mt-0.5">
+            ر.س / {BASE_UNIT_LABELS[ingredient.base_unit]}
           </div>
         </div>
       </div>
@@ -461,8 +473,13 @@ function PriceHistory({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`text-[14px] num ${index === 0 ? 'font-semibold' : 'text-soft'}`}>
-                  {money(price.package_price)}
+                <span className="text-start">
+                  <span className={`block text-[14px] num ${index === 0 ? 'font-semibold' : 'text-soft'}`}>
+                    {money(price.package_price)}
+                  </span>
+                  <span className="block text-[11.5px] text-muted mt-0.5 num">
+                    {packageLabel(price.package_size, ingredient.purchase_unit, ingredient.base_unit)}
+                  </span>
                 </span>
                 {index === 0 ? <Pill tone="good">الحالي</Pill> : null}
               </div>

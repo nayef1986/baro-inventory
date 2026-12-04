@@ -229,14 +229,15 @@ export interface InvoiceTotals {
   balance: number
 }
 
-/** آخر سعر ومتوسط السعر — من العرض sc_ingredient_latest */
+/** آخر سعر ومتوسط تكلفة الوحدة — من العرض sc_ingredient_latest */
 export interface IngredientLatest {
   id: string
   last_price: number | null
   last_package_size: number | null
   last_unit_cost: number | null
   last_purchase_date: string | null
-  avg_price: number | null
+  /** ما دُفع ÷ ما استُلم، بالوحدة الأساس. ليس متوسط أسعار العبوات */
+  avg_unit_cost: number | null
   price_count: number
 }
 

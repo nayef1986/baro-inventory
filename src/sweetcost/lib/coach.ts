@@ -8,9 +8,10 @@
 // ============================================================
 
 import { changePercent, round } from './cost.ts'
-import { money, percent, signedPercent } from './format.ts'
+import { money, percent, signedPercent, unitPrice } from './format.ts'
 import { dailySeries, type PeriodKey, type PeriodTotals } from './analytics.ts'
 import { productRows } from './derive.ts'
+import { BASE_UNIT_LABELS } from './units.ts'
 import type { SweetCostData } from '../types.ts'
 
 export interface CoachCard {
@@ -263,17 +264,22 @@ function buildInsights(
 ): Insight[] {
   const out: Insight[] = []
 
-  // ارتفاع سعر مكون عن متوسطه
+  // ارتفاع تكلفة مكوّن عن متوسطها
+  //
+  // تُقاس على الوحدة لا على العبوة: صندوق بيكان 13.6 كجم بـ978 ر.س
+  // أرخص من كيس 1 كجم بـ80، لكن سعر العبوتين يقول إنه ارتفع 108%.
+  // من قارن أسعار عبواتٍ مختلفة الأحجام قارن أحجامها لا أسعارها.
   for (const ingredient of data.ingredients) {
     const latest = data.latest[ingredient.id]
-    if (!latest || latest.last_price === null || latest.avg_price === null) continue
+    if (!latest || latest.last_unit_cost === null || latest.avg_unit_cost === null) continue
     if ((latest.price_count ?? 0) < 2) continue
 
-    const change = changePercent(latest.last_price, latest.avg_price)
+    const change = changePercent(latest.last_unit_cost, latest.avg_unit_cost)
     if (change !== null && change >= 5) {
+      const per = BASE_UNIT_LABELS[ingredient.base_unit]
       out.push({
         tone: 'warn',
-        text: `تكلفة ${ingredient.name} ارتفعت ${signedPercent(change)} عن متوسط سعرها السابق (${money(latest.avg_price)} ← ${money(latest.last_price)} ر.س للعبوة).`,
+        text: `تكلفة ${ingredient.name} ارتفعت ${signedPercent(change)} عن متوسطها (${unitPrice(latest.avg_unit_cost)} ← ${unitPrice(latest.last_unit_cost)} ر.س لكل ${per}).`,
       })
     }
   }

@@ -48,7 +48,7 @@ function latest(id: string, price: number, size: number): IngredientLatest {
     last_package_size: size,
     last_unit_cost: price / size,
     last_purchase_date: '2026-11-24',
-    avg_price: price,
+    avg_unit_cost: size > 0 ? price / size : null,
     price_count: 1,
   }
 }
