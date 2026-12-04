@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   CardTitle,
+  DateField,
   EmptyState,
   Field,
   Modal,
@@ -579,9 +580,7 @@ function PriceModal({
         <Field label="سعر العبوة" htmlFor="p-price" hint="بالريال">
           <NumberInput id="p-price" value={price} onChange={setPrice} step="0.01" />
         </Field>
-        <Field label="تاريخ الشراء" htmlFor="p-date">
-          <TextInput id="p-date" type="date" value={date} onChange={setDate} />
-        </Field>
+        <DateField label="تاريخ الشراء" id="p-date" value={date} onChange={setDate} />
       </div>
 
       {preview !== null ? (

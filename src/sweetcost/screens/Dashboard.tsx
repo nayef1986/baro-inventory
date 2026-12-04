@@ -10,6 +10,7 @@ import {
   Button,
   Card,
   CardTitle,
+  DateField,
   EmptyState,
   Field,
   Modal,
@@ -19,7 +20,6 @@ import {
   ProgressBar,
   Table,
   Td,
-  TextInput,
   Th,
 } from '../components/UI.tsx'
 import { ProfitHero } from '../components/ProfitHero.tsx'
@@ -152,13 +152,19 @@ export default function DashboardScreen({ data, reload, onError, goTo }: ScreenP
 
       {periodKey === 'custom' ? (
         <Card>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <Field label="من" htmlFor="cr-from">
-              <TextInput id="cr-from" type="date" value={custom.from} onChange={(v) => setCustom({ ...custom, from: v })} />
-            </Field>
-            <Field label="إلى" htmlFor="cr-to">
-              <TextInput id="cr-to" type="date" value={custom.to} onChange={(v) => setCustom({ ...custom, to: v })} />
-            </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <DateField
+              label="من"
+              id="cr-from"
+              value={custom.from}
+              onChange={(v) => setCustom({ ...custom, from: v })}
+            />
+            <DateField
+              label="إلى"
+              id="cr-to"
+              value={custom.to}
+              onChange={(v) => setCustom({ ...custom, to: v })}
+            />
           </div>
         </Card>
       ) : null}

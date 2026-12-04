@@ -4,6 +4,8 @@
 
 import type { ChangeEvent, ReactNode } from 'react'
 
+import { arabicDate, arabicMonth } from '../lib/format.ts'
+
 // ─── بطاقات وعناوين ──────────────────────────────────────────
 
 export function Card({
@@ -213,6 +215,18 @@ export const ACTION_ICONS = {
 const FIELD_CLASS =
   'w-full min-h-11 px-3 border border-line rounded-xl bg-surface text-[14px] text-ink outline-none focus:border-accent'
 
+/**
+ * التلميح فوق الحقل مع عنوانه، لا تحته.
+ *
+ * كان تحته سطراً رمادياً بحجم العنوان ولونه، وعلى الجوال تُرصّ
+ * الحقول عموداً واحداً، فيقع التلميح بين حقله والذي يليه ويقرؤه
+ * الناظر عنواناً للتالي: «جم» فوق «قيمة الهدر»، و«اختياري» فوق
+ * «التاريخ». فرفعناه إلى سطر العنوان ليصير الحقل كتلةً واحدة:
+ * عنوانٌ وتلميحه، ثم الصندوق، ولا شيء بينه وبين جاره.
+ *
+ * والخطأ يبقى تحت الحقل: موضعه الصحيح عند ما يصفه، ولونه الأحمر
+ * يمنع قراءته عنواناً.
+ */
 export function Field({
   label,
   htmlFor,
@@ -228,16 +242,56 @@ export function Field({
 }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={htmlFor} className="block text-[12px] text-muted mb-1.5">
-        {label}
+      <label
+        htmlFor={htmlFor}
+        className="flex flex-wrap items-baseline gap-x-1 text-[12px] text-muted mb-1.5"
+      >
+        <span>{label}</span>
+        {hint ? <span className="opacity-70">· {hint}</span> : null}
       </label>
       {children}
-      {error ? (
-        <p className="m-0 mt-1 text-[11.5px] text-bad">{error}</p>
-      ) : hint ? (
-        <p className="m-0 mt-1 text-[11.5px] text-muted">{hint}</p>
-      ) : null}
+      {error ? <p className="m-0 mt-1 text-[11.5px] text-bad">{error}</p> : null}
     </div>
+  )
+}
+
+/**
+ * حقل تاريخ يكتب تاريخه بالعربية مع عنوانه.
+ *
+ * حقل التاريخ يرسمه النظام لا نحن: لا direction ولا text-align
+ * يزحزح أرقامه، فتبقى على اليسار وحدها في نموذجٍ كلُّ قيمه على
+ * اليمين. وأسوأ من هيئتها صيغتُها: يكتبها بترتيب لغة الجهاز،
+ * فيظهر 12/04/2026 ولا يُعرف أرابعُ ديسمبر هو أم ثاني عشر أبريل
+ * — وهو تاريخ فاتورةٍ تُحاسب عليها.
+ *
+ * فنكتبه نحن بجانب العنوان: «التاريخ · 4 ديسمبر 2026». يقرؤه
+ * صاحب المتجر حيث تعوّد أن يقرأ، ولا يحتمل وجهين.
+ */
+export function DateField({
+  label,
+  id,
+  value,
+  onChange,
+  hint,
+  type = 'date',
+}: {
+  label: string
+  id: string
+  value: string
+  onChange: (v: string) => void
+  hint?: string
+  type?: 'date' | 'month'
+}) {
+  const reading = value
+    ? type === 'month'
+      ? `${arabicMonth(value)} ${value.slice(0, 4)}`
+      : arabicDate(value)
+    : null
+
+  return (
+    <Field label={label} htmlFor={id} hint={[reading, hint].filter(Boolean).join(' · ') || undefined}>
+      <TextInput id={id} type={type} value={value} onChange={onChange} />
+    </Field>
   )
 }
 

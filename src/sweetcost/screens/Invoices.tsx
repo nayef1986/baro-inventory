@@ -17,6 +17,7 @@ import {
   Button,
   Card,
   CardTitle,
+  DateField,
   EmptyState,
   Field,
   Modal,
@@ -773,17 +774,15 @@ function InvoiceForm({
             options={data.customers.map((c) => ({ value: c.id, label: c.name }))}
           />
         </Field>
-        <Field label="تاريخ الإصدار" htmlFor="in-date">
-          <TextInput
-            id="in-date"
-            type="date"
-            value={issuedOn}
-            onChange={(v) => {
-              setIssuedOn(v)
-              if (term !== 'custom') setDueOn(dueDateFor(term, v) ?? '')
-            }}
-          />
-        </Field>
+        <DateField
+          label="تاريخ الإصدار"
+          id="in-date"
+          value={issuedOn}
+          onChange={(v) => {
+            setIssuedOn(v)
+            if (term !== 'custom') setDueOn(dueDateFor(term, v) ?? '')
+          }}
+        />
         <Field label="مدة السداد" htmlFor="in-term">
           <Select
             id="in-term"
@@ -792,21 +791,16 @@ function InvoiceForm({
             options={TERMS.map((t) => ({ value: t.key, label: t.label }))}
           />
         </Field>
-        <Field
+        <DateField
           label="تاريخ الاستحقاق"
-          htmlFor="in-due"
+          id="in-due"
           hint={term === 'custom' ? 'اكتبه بنفسك' : 'يُحسب من المدة'}
-        >
-          <TextInput
-            id="in-due"
-            type="date"
-            value={dueOn}
-            onChange={(v) => {
-              setDueOn(v)
-              setTerm('custom')
-            }}
-          />
-        </Field>
+          value={dueOn}
+          onChange={(v) => {
+            setDueOn(v)
+            setTerm('custom')
+          }}
+        />
         <Field label="الخصم" htmlFor="in-disc" hint="بالريال">
           <NumberInput id="in-disc" value={discount} onChange={setDiscount} step="0.01" />
         </Field>
@@ -1274,9 +1268,7 @@ function PaymentModal({
           <Field label="المبلغ" htmlFor="pay-amount" hint="سدِّد كله أو جزءاً منه">
             <NumberInput id="pay-amount" value={amount} onChange={setAmount} step="0.01" />
           </Field>
-          <Field label="تاريخ السداد" htmlFor="pay-date">
-            <TextInput id="pay-date" type="date" value={paidOn} onChange={setPaidOn} />
-          </Field>
+          <DateField label="تاريخ السداد" id="pay-date" value={paidOn} onChange={setPaidOn} />
           <Field label="طريقة السداد" htmlFor="pay-method">
             <Select
               id="pay-method"
@@ -1468,9 +1460,7 @@ function StatementModal({
             ]}
           />
         </Field>
-        <Field label="الشهر" htmlFor="st-month">
-          <TextInput id="st-month" type="month" value={month} onChange={setMonth} />
-        </Field>
+        <DateField label="الشهر" id="st-month" type="month" value={month} onChange={setMonth} />
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">

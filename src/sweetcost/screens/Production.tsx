@@ -11,6 +11,7 @@ import {
   Button,
   Card,
   CardTitle,
+  DateField,
   EmptyState,
   Field,
   NumberInput,
@@ -18,7 +19,6 @@ import {
   Select,
   Table,
   Td,
-  TextInput,
   Th,
 } from '../components/UI.tsx'
 import { deleteProduction, saveProduction, type ProductionLineInput } from '../lib/api.ts'
@@ -205,9 +205,7 @@ export default function ProductionScreen({ data, reload, onError }: ScreenProps)
 
       <Card>
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
-          <Field label="التاريخ" htmlFor="pr-date">
-            <TextInput id="pr-date" type="date" value={date} onChange={setDate} />
-          </Field>
+          <DateField label="التاريخ" id="pr-date" value={date} onChange={setDate} />
           <Field label="المنتج / الوصفة" htmlFor="pr-recipe">
             <Select
               id="pr-recipe"

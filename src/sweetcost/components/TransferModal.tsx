@@ -17,7 +17,7 @@ import { dueOf } from '../lib/dues.ts'
 import { arabicDateShort, money, todayISO } from '../lib/format.ts'
 import { dbErrorMessage } from '../lib/supabase.ts'
 import type { Customer, PaymentMethod, SweetCostData } from '../types.ts'
-import { Button, Field, Modal, NumberInput, Select, TextInput } from './UI.tsx'
+import { Button, DateField, Field, Modal, NumberInput, Select, TextInput } from './UI.tsx'
 
 const METHODS: { value: PaymentMethod; label: string }[] = [
   { value: 'transfer', label: 'تحويل' },
@@ -125,9 +125,7 @@ export function TransferModal({
         <Field label="المبلغ المستلم" htmlFor="tr-amount" hint="بالريال">
           <NumberInput id="tr-amount" value={amount} onChange={setAmount} step="0.01" />
         </Field>
-        <Field label="تاريخ الاستلام" htmlFor="tr-date">
-          <TextInput id="tr-date" type="date" value={paidOn} onChange={setPaidOn} />
-        </Field>
+        <DateField label="تاريخ الاستلام" id="tr-date" value={paidOn} onChange={setPaidOn} />
         <Field label="الطريقة" htmlFor="tr-method">
           <Select
             id="tr-method"

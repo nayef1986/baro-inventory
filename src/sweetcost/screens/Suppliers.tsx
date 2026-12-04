@@ -12,6 +12,7 @@ import {
   Button,
   Card,
   CardTitle,
+  DateField,
   EmptyState,
   Field,
   Modal,
@@ -600,9 +601,7 @@ function PurchaseModal({
         <Field label="رقم الفاتورة" htmlFor="pu-invoice">
           <TextInput id="pu-invoice" value={invoiceNo} onChange={setInvoiceNo} />
         </Field>
-        <Field label="تاريخ الشراء" htmlFor="pu-date">
-          <TextInput id="pu-date" type="date" value={date} onChange={setDate} />
-        </Field>
+        <DateField label="تاريخ الشراء" id="pu-date" value={date} onChange={setDate} />
       </div>
 
       <h3 className="mt-6 mb-3 text-[14.5px] font-bold">البنود</h3>
