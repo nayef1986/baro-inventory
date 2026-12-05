@@ -988,7 +988,7 @@ export function SeasonReport({ products = [], settings = {},
           <Toggle value={metric} onChange={setMetric}
             options={[["qty","كمية"],["profit","ربح"]]} />
 
-          <div>
+          <div className="baro-grid">
             {(metric==="profit" ? A.topByProfit : A.topByQty).slice(0,30).map((r,i)=>{
               const val = metric==="profit" ? r.profit : r.qty;
               const max = (metric==="profit" ? A.topByProfit[0]?.profit : A.topByQty[0]?.qty) || 1;
@@ -1109,7 +1109,7 @@ export function SeasonReport({ products = [], settings = {},
               <Head>منتجاته</Head>
               <Toggle value={metric} onChange={setMetric}
                 options={[["qty","كمية"],["profit","ربح"]]} />
-              <div style={{marginTop:"10px"}}>
+              <div className="baro-grid" style={{marginTop:"10px"}}>
                 {(metric==="profit" ? bA.topByProfit : bA.topByQty).slice(0,40).map((r,i)=>{
                   const val = metric==="profit" ? r.profit : r.qty;
                   const max = (metric==="profit" ? bA.topByProfit[0]?.profit : bA.topByQty[0]?.qty) || 1;

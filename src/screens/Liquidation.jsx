@@ -226,7 +226,7 @@ export default function LiquidationScreen({ images = {} }) {
   }, [view, prices, done]);
 
   return (
-    <div className="pb-28 pt-2 px-3 max-w-[440px] mx-auto">
+    <div className="pb-28 pt-2 px-3 baro-wrap">
 
       <div className="mb-3">
         <h1 className="text-xl font-black text-slate-100">🏷️ قائمة التصفية</h1>
@@ -279,7 +279,7 @@ export default function LiquidationScreen({ images = {} }) {
         🖨️ طباعة القائمة بالصور ({fmtN(view.length)})
       </button>
 
-      <div className="space-y-2.5">
+      <div className="baro-grid">
         {view.slice(0, limit).map(it => (
           <Card key={it.bc} it={it} img={images[it.bc]} price={priceOf(it.bc)}
                 done={!!done[it.bc]} onPrice={setPrice} onDone={toggle} onOpen={setZoom} />

@@ -1298,7 +1298,7 @@ const ProductList = memo(({ items, images, periods, settings, redMax, greenMin, 
       <button onClick={()=>printTransferPlan(filtered, periods, title, "ALBAROO", images, settings?.cityOverrides ?? {}, settings?.closedBranches ?? [], settings?.newBranches ?? [])} className="w-full bg-orange-600 text-white py-2.5 rounded-xl text-sm font-bold mt-2">🔀 خطة النقل بين الفروع</button>
       <div className="text-xs text-slate-500">{filtered.length} منتج · اضغط ✓ لاختيار منتجات للعرض</div>
 
-      <div className="space-y-2">
+      <div className="baro-grid">
         {filtered.slice(0, visible).map(x => {
           const soldOut = x.closing <= 0;
           const c = soldOut
@@ -1401,7 +1401,7 @@ const FactoriesView = memo(({ container, factories, allItems, images, periods, s
         <span className="text-xs text-slate-400">%</span>
       </div>
 
-      <div className="space-y-2">
+      <div className="baro-grid">
         {filtered.map(f => {
           const c = f.soldPct < redMax ? "#ef4444" : f.soldPct < greenMin ? "#f59e0b" : "#22c55e";
           return (
@@ -1911,7 +1911,7 @@ export default function ProductNeedsScreen({ products = [], periods = [], images
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="baro-grid">
               {items.map(x => {
                 const p = x.p;
                 const fac = getFactoryCode(p.barcode);
@@ -2014,7 +2014,7 @@ export default function ProductNeedsScreen({ products = [], periods = [], images
             </button>
           );
         })()}
-        <div className="space-y-2">
+        <div className="baro-grid">
           {results.slice(0, searchVisible).map(p => {
             const x = calcItem(p);
             const sell = num(p.sellPrice);

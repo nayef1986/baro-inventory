@@ -183,7 +183,7 @@ export const NavBar = memo(({ active, onChange }) => (
     borderTop:"1px solid rgba(255,255,255,0.06)",
     boxShadow:"0 -1px 0 rgba(255,255,255,0.04), 0 -8px 32px rgba(0,0,0,0.3)",
   }}>
-    <div style={{display:"flex",maxWidth:"440px",margin:"0 auto"}}>
+    <div className="baro-nav" style={{display:"flex"}}>
       {NAV_ITEMS.map(({ key, icon, label }) => (
         <button key={key} onClick={() => onChange(key)}
           style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:"3px",padding:"10px 4px 8px",border:"none",background:"transparent",cursor:"pointer",fontFamily:"inherit",WebkitTapHighlightColor:"transparent",transition:"transform 0.15s ease",transform:"scale(1)"}}

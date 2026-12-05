@@ -287,7 +287,7 @@ export default function App() {
           borderBottom:"1px solid rgba(255,255,255,0.06)",
           zIndex:20,padding:"10px 16px",
         }}>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",maxWidth:"440px",margin:"0 auto"}}>
+        <div className="baro-wrap" style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
 
           {/* يسار: إعدادات */}
           <button onClick={() => setShowSettings(true)} style={{
@@ -335,14 +335,14 @@ export default function App() {
       </header>
 
       {/* المحتوى */}
-      <main className="pt-20 pb-24 px-4 max-w-lg mx-auto">
+      <main className="pt-20 pb-24 px-4 baro-wrap">
         {SCREENS[screen] ?? SCREENS.containers}
       </main>
 
       {/* شاشة الرفع — أزرار كبيرة للصفحات المستقلة */}
       {showUpload && (
         <div className="fixed inset-0 bg-slate-900 z-40 overflow-y-auto">
-          <div className="px-4 pt-4 pb-24 max-w-lg mx-auto">
+          <div className="px-4 pt-4 pb-24 baro-wrap">
             <div className="flex items-center justify-between mb-6">
               <button onClick={() => setShowUpload(false)} className="text-blue-400 font-bold text-sm flex items-center gap-1">
                 ← رجوع
@@ -411,7 +411,7 @@ export default function App() {
       {/* شاشة الإعدادات */}
       {showSettings && (
         <div className="fixed inset-0 bg-slate-900 z-40 overflow-y-auto">
-          <div className="px-4 pt-4 pb-24 max-w-lg mx-auto">
+          <div className="px-4 pt-4 pb-24 baro-wrap">
             <div className="flex items-center justify-between mb-4">
               <button onClick={() => setShowSettings(false)} className="text-blue-400 font-bold text-sm flex items-center gap-1">
                 ← رجوع
