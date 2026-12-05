@@ -587,6 +587,29 @@ export async function addSeasonPeriod(period) {
   return { ok, reason: ok ? undefined : (getLastSbError() || "فشل الحفظ") };
 }
 
+/**
+ * كتابة فترات الموسم دفعة واحدة — للاستيراد الكبير.
+ * ٣٣٨ طلبًا متسلسلًا بطيء جدًا، فنكتب على دفعات متوازية محدودة.
+ * onProgress(done, total) للعرض الحيّ.
+ */
+export async function saveSeasonPeriodsBulk(periods, onProgress, concurrency = 6) {
+  const list = (periods ?? []).filter(Boolean);
+  let done = 0, failed = [];
+  for (let i = 0; i < list.length; i += concurrency) {
+    const slice = list.slice(i, i + concurrency);
+    const res = await Promise.all(slice.map(async per => {
+      const id = per.id || `s_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+      const ok = await sbSet(SEASON_PREFIX + id, deflatePeriod({ ...per, id }));
+      return { ok, label: per.label };
+    }));
+    for (const r of res) { done++; if (!r.ok) failed.push(r.label); }
+    onProgress?.(done, list.length);
+  }
+  bustSeasonCache();
+  idbSet("season_cache", null);
+  return { ok: failed.length === 0, done, failed };
+}
+
 export async function deleteSeasonPeriod(periodId) {
   if (!periodId) return { ok: false };
   const ok = await sbDelete(SEASON_PREFIX + periodId);
