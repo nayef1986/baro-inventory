@@ -53,6 +53,20 @@ export function conversionFactor(unit: Unit, baseUnit: BaseUnit): number | null 
   return FACTORS[baseUnit][unit] ?? null
 }
 
+/**
+ * كلمة وحدة المكوّن: كلمته هو إن سمّاها، وإلا الكلمة العامة.
+ *
+ * «قطعة» تقع على البيضة والصباع والعلبة، فلا تطمئن من يقرأ
+ * «1 قطعة» في خلطةٍ يضع فيها علبةً واحدة.
+ */
+export function unitWord(ingredient: {
+  base_unit: BaseUnit
+  unit_label?: string | null
+}): string {
+  const own = ingredient.unit_label?.trim()
+  return own && own.length > 0 ? own : BASE_UNIT_LABELS[ingredient.base_unit]
+}
+
 /** الوحدات التي يصح استخدامها في وصفة لمكوّن وحدته الأساسية baseUnit */
 export function unitsFor(baseUnit: BaseUnit): Unit[] {
   return ALL_UNITS.filter((u) => conversionFactor(u, baseUnit) !== null)
@@ -107,9 +121,16 @@ export function packageLabel(
   packageSizeBase: number,
   purchaseUnit: Unit,
   baseUnit: BaseUnit,
+  label?: string | null,
 ): string {
+  const base = unitWord({ base_unit: baseUnit, unit_label: label })
+
   if (purchaseUnit === 'pack') {
-    return `علبة ${trim(packageSizeBase)} ${UNIT_LABELS[baseUnit]}`
+    return `علبة ${trim(packageSizeBase)} ${base}`
+  }
+  // وحدة الشراء هي وحدة القياس نفسها (قطعة/قطعة): الكلمة كلمته
+  if (purchaseUnit === baseUnit) {
+    return `${trim(packageSizeBase)} ${base}`
   }
   return `${trim(baseToPackageSize(packageSizeBase, purchaseUnit, baseUnit))} ${UNIT_LABELS[purchaseUnit]}`
 }

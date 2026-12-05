@@ -140,6 +140,7 @@ export type IngredientInput = Pick<
   | 'name'
   | 'purchase_unit'
   | 'base_unit'
+  | 'unit_label'
   | 'package_size'
   | 'waste_percent'
   | 'supplier_id'

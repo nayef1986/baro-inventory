@@ -38,7 +38,13 @@ import {
 } from '../lib/invoiceScan.ts'
 import { arabicDateShort, money, quantity, todayISO, unitPrice } from '../lib/format.ts'
 import { dbErrorMessage } from '../lib/supabase.ts'
-import { BASE_UNIT_LABELS, UNIT_LABELS, baseToPackageSize, packageSizeToBase } from '../lib/units.ts'
+import {
+  UNIT_LABELS,
+  baseToPackageSize,
+  packageLabel,
+  packageSizeToBase,
+  unitWord,
+} from '../lib/units.ts'
 import type { Ingredient, Purchase, Supplier } from '../types.ts'
 
 /** تمييز العدد: بند واحد، بندان، ٣-١٠ بنود، ١١+ بنداً */
@@ -149,8 +155,15 @@ export default function SuppliersScreen({ data, reload, onError }: ScreenProps) 
                             </span>
                             <span className="flex items-baseline gap-3 shrink-0">
                               <span className="num text-[12.5px] text-muted">
-                                {round(item.quantity, 2)}
-                                {ingredient ? ` ${UNIT_LABELS[ingredient.purchase_unit]}` : ''} ×{' '}
+                                {round(item.quantity, 2)} ×{' '}
+                                {ingredient
+                                  ? packageLabel(
+                                      item.package_size,
+                                      ingredient.purchase_unit,
+                                      ingredient.base_unit,
+                                      ingredient.unit_label,
+                                    )
+                                  : ''}{' · '}
                                 {money(item.package_price)}
                               </span>
                               <span className="num text-[13.5px] font-semibold">
@@ -379,7 +392,7 @@ function LineSummary({
 
   if (!ingredient || !ok(count) || !ok(size) || !ok(price)) return <span />
 
-  const unit = BASE_UNIT_LABELS[ingredient.base_unit]
+  const unit = unitWord(ingredient)
 
   return (
     <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12.5px] text-soft num">
@@ -650,7 +663,7 @@ function PurchaseModal({
           const ingredient = data.ingredients.find((i) => i.id === line.ingredientId)
           const sizeHint = ingredient
             ? ingredient.purchase_unit === 'pack'
-              ? `عدد الـ${BASE_UNIT_LABELS[ingredient.base_unit]}`
+              ? `عدد الـ${unitWord(ingredient)}`
               : UNIT_LABELS[ingredient.purchase_unit]
             : ''
 

@@ -105,6 +105,7 @@ function ing(id: string, name: string): Ingredient {
     name,
     purchase_unit: 'kg',
     base_unit: 'g',
+    unit_label: null,
     package_size: 25000,
     waste_percent: 0,
     supplier_id: null,

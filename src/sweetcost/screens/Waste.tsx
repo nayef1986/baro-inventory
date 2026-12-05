@@ -30,7 +30,7 @@ import { round } from '../lib/cost.ts'
 import { rawUnitCostFor, recipeCostFor } from '../lib/derive.ts'
 import { arabicDateShort, money, percent, quantity as fmtQty, todayISO, unitPrice } from '../lib/format.ts'
 import { dbErrorMessage } from '../lib/supabase.ts'
-import { ALL_WASTE_REASONS, BASE_UNIT_LABELS, UNIT_LABELS, WASTE_REASON_LABELS, toBase, unitsFor } from '../lib/units.ts'
+import { ALL_WASTE_REASONS, unitWord, UNIT_LABELS, WASTE_REASON_LABELS, toBase, unitsFor } from '../lib/units.ts'
 import type { Unit, WasteReason } from '../types.ts'
 
 type TargetKind = 'ingredient' | 'recipe'
@@ -361,7 +361,7 @@ export default function WasteScreen({ data, reload, onError }: ScreenProps) {
           {ingredient ? (
             <p className="m-0 text-[12px] text-muted leading-relaxed px-1">
               تكلفة وحدة {ingredient.name}: {unitPrice(rawUnitCostFor(data, ingredient.id))} ر.س لكل{' '}
-              {BASE_UNIT_LABELS[ingredient.base_unit]} — سعر الشراء قبل تضخيم الهدر، لأن ما ضاع هو ما دُفع ثمنه.
+              {unitWord(ingredient)} — سعر الشراء قبل تضخيم الهدر، لأن ما ضاع هو ما دُفع ثمنه.
             </p>
           ) : null}
         </div>

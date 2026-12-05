@@ -29,6 +29,8 @@ export interface Ingredient {
   /** حين يُضبط: التكلفة تُحسب من هذه الوصفة لا من آخر شراء */
   source_recipe_id: string | null
   base_unit: BaseUnit
+  /** كلمة الوحدة كما يسمّيها صاحب المتجر: علبة، بيضة، صباع. فارغ = الكلمة العامة */
+  unit_label: string | null
   package_size: number
   waste_percent: number
   supplier_id: string | null

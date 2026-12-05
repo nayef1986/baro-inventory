@@ -11,7 +11,7 @@ import { changePercent, round } from './cost.ts'
 import { money, percent, signedPercent, unitPrice } from './format.ts'
 import { dailySeries, type PeriodKey, type PeriodTotals } from './analytics.ts'
 import { productRows } from './derive.ts'
-import { BASE_UNIT_LABELS } from './units.ts'
+import { unitWord } from './units.ts'
 import type { SweetCostData } from '../types.ts'
 
 export interface CoachCard {
@@ -276,7 +276,7 @@ function buildInsights(
 
     const change = changePercent(latest.last_unit_cost, latest.avg_unit_cost)
     if (change !== null && change >= 5) {
-      const per = BASE_UNIT_LABELS[ingredient.base_unit]
+      const per = unitWord(ingredient)
       out.push({
         tone: 'warn',
         text: `تكلفة ${ingredient.name} ارتفعت ${signedPercent(change)} عن متوسطها (${unitPrice(latest.avg_unit_cost)} ← ${unitPrice(latest.last_unit_cost)} ر.س لكل ${per}).`,

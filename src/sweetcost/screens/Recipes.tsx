@@ -26,7 +26,7 @@ import { profitOf, recipeCost, type RecipeLineInput as EngineLine } from '../lib
 import { basisFor, recipeCostFor } from '../lib/derive.ts'
 import { money, percent, unitPrice } from '../lib/format.ts'
 import { dbErrorMessage } from '../lib/supabase.ts'
-import { UNIT_LABELS, unitsFor } from '../lib/units.ts'
+import { UNIT_LABELS, unitWord, unitsFor } from '../lib/units.ts'
 import type { Ingredient, Recipe, Unit } from '../types.ts'
 
 interface DraftLine {
@@ -390,7 +390,11 @@ function RecipeEditor({
                         placeholder="—"
                         options={(ingredient ? unitsFor(ingredient.base_unit) : []).map((u) => ({
                           value: u,
-                          label: UNIT_LABELS[u],
+                          // الوحدة الأساس تأخذ كلمة المكوّن: «علبة» لا «قطعة»
+                          label:
+                            ingredient && u === ingredient.base_unit
+                              ? unitWord(ingredient)
+                              : UNIT_LABELS[u],
                         }))}
                       />
                     </Td>

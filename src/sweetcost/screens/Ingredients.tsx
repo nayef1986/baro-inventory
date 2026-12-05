@@ -33,6 +33,7 @@ import {
   UNIT_LABELS,
   baseToPackageSize,
   packageLabel,
+  unitWord,
   packageSizeToBase,
   purchaseUnitsFor,
 } from '../lib/units.ts'
@@ -42,6 +43,8 @@ interface FormState {
   name: string
   baseUnit: BaseUnit
   purchaseUnit: Unit
+  /** كلمة الوحدة كما يسمّيها هو. فارغة = الكلمة العامة */
+  unitLabel: string
   packageSize: string
   wastePercent: string
   supplierId: string
@@ -53,6 +56,7 @@ const EMPTY_FORM: FormState = {
   name: '',
   baseUnit: 'g',
   purchaseUnit: 'kg',
+  unitLabel: '',
   packageSize: '',
   wastePercent: '0',
   supplierId: '',
@@ -90,6 +94,7 @@ export default function IngredientsScreen({ data, reload, onError }: ScreenProps
       name: ingredient.name,
       baseUnit: ingredient.base_unit,
       purchaseUnit: ingredient.purchase_unit,
+      unitLabel: ingredient.unit_label ?? '',
       packageSize: String(
         round(baseToPackageSize(ingredient.package_size, ingredient.purchase_unit, ingredient.base_unit), 4),
       ),
@@ -119,6 +124,7 @@ export default function IngredientsScreen({ data, reload, onError }: ScreenProps
     return {
       name,
       base_unit: form.baseUnit,
+      unit_label: form.unitLabel.trim() || null,
       purchase_unit: form.purchaseUnit,
       package_size: packageSize,
       waste_percent: waste,
@@ -223,20 +229,21 @@ export default function IngredientsScreen({ data, reload, onError }: ScreenProps
                           latest?.last_package_size ?? ingredient.package_size,
                           ingredient.purchase_unit,
                           ingredient.base_unit,
+                          ingredient.unit_label,
                         )}
                       </Td>
                       <Td className="num">
                         {latest?.last_price != null ? money(latest.last_price) : <Pill tone="warn">بلا سعر</Pill>}
                       </Td>
                       <Td className="num text-soft">
-                        {basis ? `${unitPrice(baseUnitCost(basis))} / ${BASE_UNIT_LABELS[ingredient.base_unit]}` : '—'}
+                        {basis ? `${unitPrice(baseUnitCost(basis))} / ${unitWord(ingredient)}` : '—'}
                       </Td>
                       <Td className={`num ${ingredient.waste_percent >= 10 ? 'text-bad font-semibold' : ''}`}>
                         {percent(ingredient.waste_percent, 0)}
                       </Td>
                       <Td className="num font-semibold">
                         {basis
-                          ? `${unitPrice(effectiveUnitCost(basis))} / ${BASE_UNIT_LABELS[ingredient.base_unit]}`
+                          ? `${unitPrice(effectiveUnitCost(basis))} / ${unitWord(ingredient)}`
                           : '—'}
                       </Td>
                       <Td className="pe-5">
@@ -317,6 +324,19 @@ export default function IngredientsScreen({ data, reload, onError }: ScreenProps
                   setForm({ ...form, baseUnit: v, purchaseUnit: units[0] ?? 'pack' })
                 }}
                 options={ALL_BASE_UNITS.map((u) => ({ value: u, label: BASE_UNIT_LABELS[u] }))}
+              />
+            </Field>
+
+            <Field
+              label="كلمة الوحدة"
+              htmlFor="f-unit-label"
+              hint={`اختياري — فارغ يعني «${BASE_UNIT_LABELS[form.baseUnit]}»`}
+            >
+              <TextInput
+                id="f-unit-label"
+                value={form.unitLabel}
+                onChange={(v) => setForm({ ...form, unitLabel: v })}
+                placeholder={BASE_UNIT_LABELS[form.baseUnit]}
               />
             </Field>
 
@@ -440,7 +460,12 @@ function PriceHistory({
           </div>
           <div className="text-[11.5px] text-muted mt-0.5 num">
             {latest?.last_package_size != null
-              ? packageLabel(latest.last_package_size, ingredient.purchase_unit, ingredient.base_unit)
+              ? packageLabel(
+                  latest.last_package_size,
+                  ingredient.purchase_unit,
+                  ingredient.base_unit,
+                  ingredient.unit_label,
+                )
               : '—'}
           </div>
         </div>
@@ -450,7 +475,7 @@ function PriceHistory({
             {latest?.avg_unit_cost != null ? unitPrice(latest.avg_unit_cost) : '—'}
           </div>
           <div className="text-[11.5px] text-muted mt-0.5">
-            ر.س / {BASE_UNIT_LABELS[ingredient.base_unit]}
+            ر.س / {unitWord(ingredient)}
           </div>
         </div>
       </div>
@@ -469,7 +494,7 @@ function PriceHistory({
                   {arabicDate(price.purchase_date)}
                 </div>
                 <div className="text-[11.5px] text-muted mt-0.5 num">
-                  {unitPrice(price.unit_cost)} ر.س / {BASE_UNIT_LABELS[ingredient.base_unit]}
+                  {unitPrice(price.unit_cost)} ر.س / {unitWord(ingredient)}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -478,7 +503,12 @@ function PriceHistory({
                     {money(price.package_price)}
                   </span>
                   <span className="block text-[11.5px] text-muted mt-0.5 num">
-                    {packageLabel(price.package_size, ingredient.purchase_unit, ingredient.base_unit)}
+                    {packageLabel(
+                      price.package_size,
+                      ingredient.purchase_unit,
+                      ingredient.base_unit,
+                      ingredient.unit_label,
+                    )}
                   </span>
                 </span>
                 {index === 0 ? <Pill tone="good">الحالي</Pill> : null}
@@ -588,7 +618,7 @@ function PriceModal({
           htmlFor="p-size"
           hint={
             ingredient.purchase_unit === 'pack'
-              ? `عدد الـ${BASE_UNIT_LABELS[ingredient.base_unit]}`
+              ? `عدد الـ${unitWord(ingredient)}`
               : UNIT_LABELS[ingredient.purchase_unit]
           }
         >
@@ -604,7 +634,7 @@ function PriceModal({
         <p className="mt-4 mb-0 text-[13px] text-soft leading-loose">
           التكلفة الفعلية بعد هدر {percent(ingredient.waste_percent, 0)}:{' '}
           <strong className="num">{unitPrice(preview)}</strong> ر.س لكل{' '}
-          {BASE_UNIT_LABELS[ingredient.base_unit]}.
+          {unitWord(ingredient)}.
         </p>
       ) : null}
 

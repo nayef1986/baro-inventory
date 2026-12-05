@@ -32,6 +32,7 @@ function ing(
     name,
     purchase_unit: 'g',
     base_unit: 'g',
+    unit_label: null,
     package_size: packageSize,
     waste_percent: wastePercent,
     supplier_id: null,
