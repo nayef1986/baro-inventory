@@ -979,7 +979,7 @@ export function SeasonReport({ products = [], settings = {},
       )}
 
       {tab === "timing" && (
-        <TimingTab periods={periods} metric={metric==="profit"?"rev":"qty"} />
+        <TimingTab periods={periods} metric="rev" />
       )}
 
       {/* ══ عام ══ */}

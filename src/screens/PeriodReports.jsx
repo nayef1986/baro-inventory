@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { parsePeriodDate } from "../lib/season.js";
 import {
   toHijri, hijriLabel, ymd, seasonDates, schoolEvents, HIJRI_MONTHS,
+  normalDayBaseline,
 } from "../lib/hijri.js";
 
 const C = { gold:"#d4a853", green:"#8aab8e", red:"#e8855a", purple:"#a89fc4",
@@ -139,24 +140,49 @@ export default function PeriodReports({ periods = [], products = [], images = {}
       .sort((a,b) => b[1][1] - a[1][1]).slice(0,n)
       .map(([bc,x]) => ({ bc, qty:x[0], rev:x[1] }));
 
-    // بطل بالتركيز: نسبة معدّله داخل المجموعة إلى معدّله خارجها
-    const focusTop = (inRows, outRows, minQty=300) => {
-      const A1 = agg(inRows), A0 = agg(outRows);
+    // بطل بالتركيز — يُحسب داخل كل شهر على حدة ثم يُؤخذ الوسيط.
+    // قياس السنة دفعة واحدة يلتقط صنفًا وُلد في شهر صادف فيه الراتب
+    // ويعطيه ١٥× وهمية. اشتراط التكرار عبر ٣ شهور يكشف النمط الحقيقي.
+    const monthsOf = rs => {
+      const m = new Map();
+      for (const r of rs) {
+        const k = `${r.d.getFullYear()}-${r.d.getMonth()}`;
+        (m.get(k) || m.set(k, []).get(k)).push(r);
+      }
+      return m;
+    };
+    const focusTop = (selFn, outFn, { minMonths = 3, minQty = 400 } = {}) => {
+      const byM = monthsOf(notRam);
+      const per = new Map();                       // bc -> [نسب شهرية]
+      const tot = new Map();                       // bc -> [قطع, إيراد]
+      for (const rs of byM.values()) {
+        const A = rs.filter(selFn), B = rs.filter(outFn);
+        if (A.length < 3 || B.length < 5) continue;
+        const aA = agg(A), aB = agg(B);
+        for (const [bc, x] of aA) {
+          const o = aB.get(bc);
+          if (!o) continue;
+          if (x[0] + o[0] < 40) continue;
+          const ra = x[0]/A.length, rb = o[0]/B.length;
+          if (rb <= 0) continue;
+          (per.get(bc) || per.set(bc, []).get(bc)).push(ra/rb);
+          const t = tot.get(bc) || [0,0];
+          t[0] += x[0] + o[0]; t[1] += x[1] + o[1]; tot.set(bc, t);
+        }
+      }
+      const med = a => { const s=[...a].sort((x,y)=>x-y), h=s.length>>1;
+        return s.length%2 ? s[h] : (s[h-1]+s[h])/2; };
       const out = [];
-      for (const [bc, x] of A1) {
-        const o = A0.get(bc);
-        if (!o || x[0] + o[0] < minQty) continue;
-        const ri = x[0]/Math.max(1,inRows.length), ro = o[0]/Math.max(1,outRows.length);
-        if (ro <= 0) continue;
-        out.push({ bc, focus: ri/ro, qty:x[0], rev:x[1] });
+      for (const [bc, rs] of per) {
+        const t = tot.get(bc);
+        if (rs.length < minMonths || t[0] < minQty) continue;
+        out.push({ bc, focus: med(rs), months: rs.length, qty: t[0], rev: t[1] });
       }
       return out.sort((a,b) => b.focus - a.focus).slice(0,3);
     };
 
     const B = Object.fromEntries(buckets.map(b => [b.key, b]));
     const notRam = rows.filter(r => !inRam(r.d));
-    const payRows = notRam.filter(r => isPay(r.d));
-    const weRows  = notRam.filter(r => isWe(r.d) && !isPay(r.d));
 
     // منتج الشهر
     const byMonth = new Map();
@@ -186,7 +212,10 @@ export default function PeriodReports({ periods = [], products = [], images = {}
       for (const e of schoolEvents(y))
         cal.push({ label:e.label, from:e.from, to:e.to, kind:e.estimated?"مدرسي (تقديري)":"مدرسي" });
     }
-    const avg = total / rows.length;
+    // الأساس من دالة واحدة مشتركة مع تبويب التوقيت — وإلا اختلف رقم
+    // رمضان بين تبويبين متجاورين على نفس البيانات.
+    const avg = normalDayBaseline(rows.map(r => ({ date: r.d, value: r.v }))).avg
+             || total / rows.length;
     const calRows = cal.map(e => {
       const rs = rows.filter(r => r.d >= e.from && r.d <= e.to);
       if (!rs.length) return null;
@@ -198,8 +227,9 @@ export default function PeriodReports({ periods = [], products = [], images = {}
       short:false, rows, total, avg, ram, buckets, months, calRows,
       heroes: {
         season: ram ? topOf(B.ram.rows, 1)[0] : null,
-        pay:    focusTop(payRows, notRam.filter(r => !isPay(r.d)))[0],
-        week:   focusTop(weRows,  notRam.filter(r => !isWe(r.d)))[0],
+        pay:    focusTop(r => isPay(r.d), r => !isPay(r.d))[0],
+        week:   focusTop(r => isWe(r.d)  && !isPay(r.d),
+                         r => !isWe(r.d) && !isPay(r.d))[0],
         calm:   topOf(B.calm.rows, 1)[0],
       },
     };
@@ -255,13 +285,13 @@ export default function PeriodReports({ periods = [], products = [], images = {}
 
       {/* ══ أبطال الفترات ══ */}
       <Card title="أبطال الفترات"
-        note="بطل الموسم والركود بالإيراد · بطل الرواتب والأسبوع بالتركيز (كم يتضاعف معدّله في تلك الأيام).">
+        note="بطل الموسم والركود بالإيراد. بطل الرواتب والأسبوع بالتركيز — وسيط النسب الشهرية بشرط تكرارها ٣ شهور فأكثر، حتى لا يلتقط صنفًا وُلد في شهر واحد.">
         <div style={{display:"grid",gap:9}}>
           {hero("season", C.gold,  "🌙 منتج الموسم",   A.ram ? `رمضان ${A.ram.y}` : "")}
           {hero("pay",    C.green, "💵 منتج الرواتب",  "٢٦ → ٤ من كل شهر",
-                x => [["تركيز", x.focus.toFixed(2)+"×"]])}
+                x => [["تركيز", x.focus.toFixed(2)+"×"], ["ثبات", x.months+" شهور"]])}
           {hero("week",   C.blue,  "📅 منتج الأسبوع",  "الخميس والجمعة",
-                x => [["تركيز", x.focus.toFixed(2)+"×"]])}
+                x => [["تركيز", x.focus.toFixed(2)+"×"], ["ثبات", x.months+" شهور"]])}
           {hero("calm",   C.purple,"🔁 منتج الركود",   "الأيام العادية")}
         </div>
       </Card>
@@ -324,7 +354,7 @@ export default function PeriodReports({ periods = [], products = [], images = {}
           </div>
         ))}
         <div style={{marginTop:9,fontSize:11,color:C.dim}}>
-          متوسط اليوم في الأرشيف: <b style={{color:C.txt}}>{fmtM(A.avg)}</b>
+          متوسط اليوم خارج المواسم: <b style={{color:C.txt}}>{fmtM(A.avg)}</b>
         </div>
       </Card>
 

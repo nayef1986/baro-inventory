@@ -309,3 +309,21 @@ export function schoolEvents(hy) {
     ...(s.eidAdha ? [mk("إجازة عيد الأضحى (تقديري)", addDays(s.eidAdha, -5), addDays(s.eidAdha, 5), true)] : []),
   ];
 }
+
+/**
+ * متوسط اليوم العادي — خارج كل المواسم الهجرية (رمضان · الفطر · الأضحى).
+ * تعريف واحد يستعمله كل تبويب، وإلا ظهر لنفس الحدث رقمان مختلفان
+ * في شاشتين متجاورتين.
+ * @param {Array<{date:Date, value:number}>} series
+ */
+export function normalDayBaseline(series) {
+  const pts = (series || [])
+    .map(p => ({ d: p.date instanceof Date ? p.date : new Date(p.date), v: Number(p.value) || 0 }))
+    .filter(p => !isNaN(p.d));
+  if (!pts.length) return { avg: 0, days: 0, total: 0 };
+  const wins = seasonWindows(pts.map(p => p.d)).filter(w => w.kind === "hijri");
+  const out = pts.filter(p => !wins.some(w => p.d >= w.from && p.d <= w.to));
+  const base = out.length ? out : pts;
+  return { avg: base.reduce((s,p) => s + p.v, 0) / base.length,
+           days: base.length, total: pts.reduce((s,p) => s + p.v, 0) };
+}
