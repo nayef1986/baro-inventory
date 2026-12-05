@@ -176,20 +176,23 @@ function Figures({ totals, loss }: { totals: Totals; loss: boolean }) {
 
   return (
     <dl
-      className={`mt-5 m-0 grid gap-x-4 gap-y-5 ${
+      className={`mt-5 m-0 grid gap-2.5 sm:gap-3 ${
         cells.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
       }`}
     >
       {cells.map((cell) => (
-        <div key={cell.key} className="min-w-0">
-          <dt className="flex items-center gap-1.5 text-[12.5px] text-muted">
+        <div
+          key={cell.key}
+          className="min-w-0 rounded-xl border-2 border-line bg-cream px-3 py-2.5 sm:px-4 sm:py-3"
+        >
+          <dt className="flex items-center gap-1.5 text-[12px] sm:text-[12.5px] text-muted">
             {cell.dot ? (
               <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${cell.dot}`} aria-hidden="true" />
             ) : null}
             {cell.label}
           </dt>
           <dd
-            className={`num m-0 mt-1 text-[22px] sm:text-[27px] font-bold leading-tight tracking-[-0.01em] ${cell.tone}`}
+            className={`num m-0 mt-1.5 text-[19px] sm:text-[26px] font-bold leading-tight tracking-[-0.015em] ${cell.tone}`}
           >
             {money(cell.value)}
           </dd>
