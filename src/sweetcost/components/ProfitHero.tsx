@@ -124,24 +124,16 @@ function Band({ totals, loss }: { totals: Totals; loss: boolean }) {
         ))}
       </div>
 
-      <dl className="mt-3.5 m-0 flex flex-wrap gap-x-6 gap-y-2">
-        {parts.map((part) => (
-          <div key={part.key} className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${part.fill}`} aria-hidden="true" />
-            <dt className="text-[12.5px] text-muted">{part.label}</dt>
-            <dd className="num m-0 text-[13.5px] font-semibold">{money(part.value)}</dd>
-          </div>
-        ))}
-      </dl>
+      <Figures totals={totals} loss={loss} />
 
       <p className="mt-4 mb-0 text-[13px] leading-loose text-muted">
         {loss
-          ? `المبيعات ${money(totals.sales)} ر.س غطّت ${percent(
+          ? `${arabicInvoices(totals.invoiceCount)} غطّت ${percent(
               totals.totalCost > 0 ? (totals.sales / totals.totalCost) * 100 : 0,
-            )} من التكلفة.`
-          : `من مبيعات ${money(totals.sales)} ر.س في ${arabicInvoices(
-              totals.invoiceCount,
-            )}، هامش الربح ${percent(totals.marginPercent)}.`}
+            )} من رأس المال.`
+          : `${arabicInvoices(totals.invoiceCount)} · من كل 100 ر.س مبيعات يبقى لك ${money(
+              totals.marginPercent,
+            )} ر.س.`}
       </p>
     </>
   )
@@ -153,4 +145,56 @@ function arabicInvoices(count: number): string {
   if (count === 2) return 'فاتورتين'
   if (count <= 10) return `${count} فواتير`
   return `${count} فاتورة`
+}
+
+/**
+ * الأرقام الثلاثة التي يسأل عنها: كم باع، وكم دفع، وكم بقي له.
+ *
+ * كانت في سطرٍ واحد بحجم 13.5 بكسل بجانب نقاطٍ ملوّنة، والمبيعات
+ * ليست فيه أصلاً — مذكورةً في جملةٍ تحتها بخطٍّ أصغر. فمن أراد
+ * «كم بعت هذا الشهر» قرأ جملة ليستخرج منها رقماً.
+ *
+ * صارت ثلاثة أرقام بحجمٍ يُقرأ من بعيد. والهدر رابعها إن وُجد
+ * لا غير: بدونه لا تجتمع القطع على المبيعات، فيحسب القارئ
+ * فيختلّ طرحه ويظنّ الخطأ في النظام.
+ */
+function Figures({ totals, loss }: { totals: Totals; loss: boolean }) {
+  const cells = [
+    { key: 'sales', label: 'المبيعات', value: totals.sales, dot: null, tone: 'text-ink' },
+    { key: 'cogs', label: 'رأس المال', value: totals.cogs, dot: 'bg-honey', tone: 'text-ink' },
+    ...(totals.wasteValue > 0
+      ? [{ key: 'waste', label: 'الهدر', value: totals.wasteValue, dot: 'bg-bad', tone: 'text-bad' }]
+      : []),
+    {
+      key: 'profit',
+      label: loss ? 'الخسارة' : 'الربح',
+      value: Math.abs(totals.profit),
+      dot: loss ? 'bg-bad' : 'bg-ink',
+      tone: loss ? 'text-bad' : 'text-ink',
+    },
+  ]
+
+  return (
+    <dl
+      className={`mt-5 m-0 grid gap-x-4 gap-y-5 ${
+        cells.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
+      }`}
+    >
+      {cells.map((cell) => (
+        <div key={cell.key} className="min-w-0">
+          <dt className="flex items-center gap-1.5 text-[12.5px] text-muted">
+            {cell.dot ? (
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${cell.dot}`} aria-hidden="true" />
+            ) : null}
+            {cell.label}
+          </dt>
+          <dd
+            className={`num m-0 mt-1 text-[22px] sm:text-[27px] font-bold leading-tight tracking-[-0.01em] ${cell.tone}`}
+          >
+            {money(cell.value)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
 }
