@@ -4,6 +4,7 @@
 // ============================================================
 
 import TimingTab from "./TimingTab.jsx";
+import PeriodReports from "./PeriodReports.jsx";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { SectionHeader, BackBtn, fmtN, fmtM, fmtPct } from "../components/UI.jsx";
 import { seasonAnalysis, timelineFor } from "../lib/season.js";
@@ -743,6 +744,7 @@ export function SeasonReport({ products = [], settings = {},
     ["status",   "الحالة"],
     ["decide",   "القرار"],
     ["timing",   "التوقيت"],
+    ["periods",  "الفترات"],
   ];
 
   const bA = branch ? A.branches.find(b=>b.branch===branch) : null;
@@ -971,6 +973,10 @@ export function SeasonReport({ products = [], settings = {},
           </button>
         ))}
       </div>
+
+      {tab === "periods" && (
+        <PeriodReports periods={periods} products={products} images={images} />
+      )}
 
       {tab === "timing" && (
         <TimingTab periods={periods} metric={metric==="profit"?"rev":"qty"} />
