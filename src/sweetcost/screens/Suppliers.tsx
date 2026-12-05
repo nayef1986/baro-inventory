@@ -36,10 +36,10 @@ import {
   matchIngredient,
   scanInvoice,
 } from '../lib/invoiceScan.ts'
-import { arabicDateShort, money, todayISO } from '../lib/format.ts'
+import { arabicDateShort, money, quantity, todayISO, unitPrice } from '../lib/format.ts'
 import { dbErrorMessage } from '../lib/supabase.ts'
 import { BASE_UNIT_LABELS, UNIT_LABELS, baseToPackageSize, packageSizeToBase } from '../lib/units.ts'
-import type { Purchase, Supplier } from '../types.ts'
+import type { Ingredient, Purchase, Supplier } from '../types.ts'
 
 /** تمييز العدد: بند واحد، بندان، ٣-١٠ بنود، ١١+ بنداً */
 function countLabel(count: number): string {
@@ -357,6 +357,45 @@ interface DraftLine {
   packagePrice: string
 }
 
+/**
+ * ما يقوله البند بعد أن يُملأ: كم وحدةً دخلت، وبكم الوحدة.
+ *
+ * الحقول تصف الصفقة كما تُشترى — ثلاث ربطاتٍ في كلٍّ ستُّ علب
+ * بـ11.50 — ولا تقول كم علبةً صارت ولا بكم العلبة. وصاحب المتجر
+ * يحتاجهما: الأولى ليطابق ما استلمه، والثانية لأنها هي التي تدخل
+ * تكلفة الوصفة. فكان يحسبهما بيده في كل بند.
+ */
+function LineSummary({
+  line,
+  ingredient,
+}: {
+  line: { quantity: string; packageSize: string; packagePrice: string }
+  ingredient: Ingredient | undefined
+}) {
+  const count = Number(line.quantity)
+  const size = Number(line.packageSize)
+  const price = Number(line.packagePrice)
+  const ok = (n: number) => Number.isFinite(n) && n > 0
+
+  if (!ingredient || !ok(count) || !ok(size) || !ok(price)) return <span />
+
+  const unit = BASE_UNIT_LABELS[ingredient.base_unit]
+
+  return (
+    <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12.5px] text-soft num">
+      <span>
+        {quantity(count * size)} {unit}
+      </span>
+      <span className="text-muted">·</span>
+      <span>
+        {unitPrice(price / size)} ر.س / {unit}
+      </span>
+      <span className="text-muted">·</span>
+      <span className="font-semibold text-ink">{money(count * price)} ر.س</span>
+    </span>
+  )
+}
+
 function PurchaseModal({
   data,
   purchase,
@@ -651,8 +690,9 @@ function PurchaseModal({
                 />
               </Field>
 
-              {lines.length > 1 ? (
-                <div className="col-span-2 sm:col-span-5 flex justify-end">
+              <div className="col-span-2 sm:col-span-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line pt-2.5 mt-0.5">
+                <LineSummary line={line} ingredient={ingredient} />
+                {lines.length > 1 ? (
                   <Button
                     variant="ghost"
                     className="!px-2 !text-[12.5px] !text-bad !min-h-9"
@@ -660,8 +700,8 @@ function PurchaseModal({
                   >
                     حذف البند
                   </Button>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
           )
         })}
