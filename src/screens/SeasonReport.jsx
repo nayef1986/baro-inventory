@@ -4,6 +4,7 @@
 // ============================================================
 
 import TimingTab from "./TimingTab.jsx";
+import PeriodReports from "./PeriodReports.jsx";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { SectionHeader, BackBtn, fmtN, fmtM, fmtPct } from "../components/UI.jsx";
 import { seasonAnalysis, timelineFor } from "../lib/season.js";
@@ -743,6 +744,7 @@ export function SeasonReport({ products = [], settings = {},
     ["status",   "الحالة"],
     ["decide",   "القرار"],
     ["timing",   "التوقيت"],
+    ["periods",  "الفترات"],
   ];
 
   const bA = branch ? A.branches.find(b=>b.branch===branch) : null;
@@ -972,8 +974,12 @@ export function SeasonReport({ products = [], settings = {},
         ))}
       </div>
 
+      {tab === "periods" && (
+        <PeriodReports periods={periods} products={products} images={images} />
+      )}
+
       {tab === "timing" && (
-        <TimingTab periods={periods} metric={metric==="profit"?"rev":"qty"} />
+        <TimingTab periods={periods} metric="rev" />
       )}
 
       {/* ══ عام ══ */}
@@ -982,7 +988,7 @@ export function SeasonReport({ products = [], settings = {},
           <Toggle value={metric} onChange={setMetric}
             options={[["qty","كمية"],["profit","ربح"]]} />
 
-          <div>
+          <div className="baro-grid">
             {(metric==="profit" ? A.topByProfit : A.topByQty).slice(0,30).map((r,i)=>{
               const val = metric==="profit" ? r.profit : r.qty;
               const max = (metric==="profit" ? A.topByProfit[0]?.profit : A.topByQty[0]?.qty) || 1;
@@ -1103,7 +1109,7 @@ export function SeasonReport({ products = [], settings = {},
               <Head>منتجاته</Head>
               <Toggle value={metric} onChange={setMetric}
                 options={[["qty","كمية"],["profit","ربح"]]} />
-              <div style={{marginTop:"10px"}}>
+              <div className="baro-grid" style={{marginTop:"10px"}}>
                 {(metric==="profit" ? bA.topByProfit : bA.topByQty).slice(0,40).map((r,i)=>{
                   const val = metric==="profit" ? r.profit : r.qty;
                   const max = (metric==="profit" ? bA.topByProfit[0]?.profit : bA.topByQty[0]?.qty) || 1;

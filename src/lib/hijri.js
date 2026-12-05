@@ -269,3 +269,61 @@ export const ymd = d => {
   return isNaN(x) ? "" :
     `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
 };
+
+// ─── التقويم المدرسي السعودي ─────────────────────────────────
+// مواعيد وزارة التعليم تُعلَن سنويًا ولا تُشتق من حساب، فتُسجَّل هنا.
+// للسنوات غير المسجّلة نشتق تقديرًا من التقويم ونعلّمه "تقديري".
+// المصدر: moe.gov.sa — التقويم الدراسي
+
+export const SCHOOL_EVENTS = {
+  1447: [
+    { label: "إجازة منتصف العام",      from: "2026-01-09", to: "2026-01-17" },
+    { label: "يوم التأسيس",            from: "2026-02-22", to: "2026-02-24" },
+    { label: "إجازة عيد الفطر",        from: "2026-03-06", to: "2026-03-26" },
+    { label: "يوم العلم",              from: "2026-03-11", to: "2026-03-12" },
+    { label: "إجازة عيد الأضحى",       from: "2026-05-22", to: "2026-06-01" },
+    { label: "الإجازة الصيفية",        from: "2026-06-25", to: "2026-08-09" },
+    { label: "العودة للمدارس",         from: "2026-08-10", to: "2026-08-27" },
+    { label: "اليوم الوطني",           from: "2026-09-23", to: "2026-09-26" },
+  ],
+  1448: [
+    { label: "إجازة منتصف العام",      from: "2027-01-08", to: "2027-01-16" },
+    { label: "يوم التأسيس",            from: "2027-02-22", to: "2027-02-24" },
+    { label: "إجازة عيد الفطر",        from: "2027-02-26", to: "2027-03-13" },
+    { label: "يوم العلم",              from: "2027-03-11", to: "2027-03-12" },
+    { label: "إجازة عيد الأضحى",       from: "2027-05-07", to: "2027-05-22" },
+    { label: "الإجازة الصيفية",        from: "2027-06-25", to: "2027-08-21" },
+    { label: "اليوم الوطني",           from: "2027-09-23", to: "2027-09-26" },
+  ],
+};
+
+/** أحداث التقويم المدرسي لسنة هجرية — مسجّلة أو مشتقّة تقديرًا. */
+export function schoolEvents(hy) {
+  const rec = SCHOOL_EVENTS[hy];
+  const mk = (label, from, to, est = false) => ({ label, from, to, estimated: est });
+  if (rec) return rec.map(e => mk(e.label, new Date(e.from + "T00:00:00"), new Date(e.to + "T00:00:00")));
+  const s = seasonDates(hy);
+  if (!s.ramadanStart || !s.eidFitr) return [];
+  return [
+    mk("إجازة عيد الفطر (تقديري)", addDays(s.ramadanStart, 17), addDays(s.eidFitr, 5), true),
+    ...(s.eidAdha ? [mk("إجازة عيد الأضحى (تقديري)", addDays(s.eidAdha, -5), addDays(s.eidAdha, 5), true)] : []),
+  ];
+}
+
+/**
+ * متوسط اليوم العادي — خارج كل المواسم الهجرية (رمضان · الفطر · الأضحى).
+ * تعريف واحد يستعمله كل تبويب، وإلا ظهر لنفس الحدث رقمان مختلفان
+ * في شاشتين متجاورتين.
+ * @param {Array<{date:Date, value:number}>} series
+ */
+export function normalDayBaseline(series) {
+  const pts = (series || [])
+    .map(p => ({ d: p.date instanceof Date ? p.date : new Date(p.date), v: Number(p.value) || 0 }))
+    .filter(p => !isNaN(p.d));
+  if (!pts.length) return { avg: 0, days: 0, total: 0 };
+  const wins = seasonWindows(pts.map(p => p.d)).filter(w => w.kind === "hijri");
+  const out = pts.filter(p => !wins.some(w => p.d >= w.from && p.d <= w.to));
+  const base = out.length ? out : pts;
+  return { avg: base.reduce((s,p) => s + p.v, 0) / base.length,
+           days: base.length, total: pts.reduce((s,p) => s + p.v, 0) };
+}

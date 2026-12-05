@@ -21,3 +21,41 @@ input[type="number"] { -moz-appearance: textfield; }
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+
+/* ─── تجاوب المقاسات ──────────────────────────────────────────
+   النظام بُني بعمود ٤٤٠ بكسل للجوال. على التابلت واللابتوب كان
+   يترك ٧٠٪ من الشاشة فارغًا. هذي الأدوات توسّع الحاوية وتوزّع
+   القوائم على أعمدة، بلا أي تغيير على الجوال.            */
+
+.baro-wrap { max-width: 440px; margin-inline: auto; }
+.baro-nav  { max-width: 440px; margin-inline: auto; }
+
+/* شبكة البطاقات — تعتمد على عرض الحاوية نفسها لا عرض الشاشة.
+   auto-fill + minmax(310px) يعني: عمود واحد ما دام المكان أقل من ٣٢٠،
+   وعمودان فقط إذا صار ٦٥٠ وهكذا. لو جت الشبكة داخل حاوية ضيقة
+   ما تنكسر البطاقات — وهذا اللي يصير مع media queries لأنها تقيس الشاشة. */
+.baro-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+}
+/* الجوال: عمود واحد مضمون مهما كان محتوى البطاقة */
+@media (max-width: 759px) { .baro-grid { grid-template-columns: 1fr; } }
+
+@media (min-width: 760px) {
+  .baro-wrap { max-width: 740px; }
+  .baro-nav  { max-width: 740px; }
+}
+@media (min-width: 1100px) {
+  .baro-wrap { max-width: 1080px; }
+  .baro-nav  { max-width: 1080px; }
+}
+@media (min-width: 1500px) {
+  .baro-wrap { max-width: 1340px; }
+  .baro-nav  { max-width: 1340px; }
+}
+
+/* الشاشات الداخلية التي تضع عرضها بنفسها */
+@media (min-width: 760px) {
+  .baro-wrap .baro-wrap { max-width: none; }
+}

@@ -6,7 +6,7 @@
 import { useMemo, useState } from "react";
 import { parsePeriodDate } from "../lib/season.js";
 import {
-  timeStrength, seasonCurve, nextSeasonPlan, seasonDates,
+  timeStrength, seasonCurve, nextSeasonPlan, seasonDates, normalDayBaseline,
   toHijri, hijriLabel, ymd, HIJRI_MONTHS,
 } from "../lib/hijri.js";
 
@@ -53,7 +53,7 @@ function IndexRow({ label, index, sub, max = 3 }) {
   );
 }
 
-export default function TimingTab({ periods = [], metric = "qty" }) {
+export default function TimingTab({ periods = [], metric = "rev" }) {
   const [hy, setHy] = useState(null);
 
   const data = useMemo(() => {
@@ -64,10 +64,14 @@ export default function TimingTab({ periods = [], metric = "qty" }) {
       const ord = parsePeriodDate(p.label ?? "");
       const d = ordToDate(ord);
       if (!d) continue;
+      // الفترة قد تصل مضغوطة ([كمية, إيراد]) أو مفكوكة ({qty, totalPrice})
       let v = 0;
       for (const bd of Object.values(p.sales ?? {}))
-        for (const x of Object.values(bd ?? {}))
-          v += Number(metric === "rev" ? (x?.totalPrice ?? 0) : (x?.qty ?? 0)) || 0;
+        for (const x of Object.values(bd ?? {})) {
+          const q = Array.isArray(x) ? x[0] : x?.qty;
+          const t = Array.isArray(x) ? x[1] : x?.totalPrice;
+          v += Number(metric === "rev" ? (t ?? 0) : (q ?? 0)) || 0;
+        }
       series.push({ date: d, value: v });
     }
     if (series.length < 14) return { series, short: true };

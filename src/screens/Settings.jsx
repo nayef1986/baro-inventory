@@ -2,7 +2,7 @@
 // Settings.jsx — الإعدادات
 // ============================================================
 
-import { useState, useMemo, memo } from "react";
+import { useState, useMemo, memo, lazy, Suspense } from "react";
 import {
   Card, Btn, StatPill, EmptyState, SectionHeader,
   ConfirmModal, useToast, fmtN,
@@ -146,6 +146,8 @@ function SmartScanUpload({ products, onBulkSaveImage }) {
     </div>
   );
 }
+
+const ImportArchive = lazy(() => import("./ImportArchive.jsx"));
 
 export default function SettingsScreen({ products, periods, settings, onSaveSettings, onClearAll, onBulkSaveImage, onUpdateProducts }) {
   const [brandName, setBrandName] = useState(settings?.brandName ?? "البارو");
@@ -404,6 +406,15 @@ export default function SettingsScreen({ products, periods, settings, onSaveSett
           )}
         </Card>
       )}
+
+      {/* استيراد أرشيف المبيعات */}
+      <Card>
+        <SectionHeader icon="📥" title="استيراد أرشيف المبيعات ٢٠٢٥–٢٠٢٦"
+          subtitle="تصفير المبيعات والمستودعات والتوزيع · ثم رفع ٣٣٨ فترة يومية و١٢ شهرية" />
+        <Suspense fallback={<div className="text-center text-slate-500 py-6">جارٍ التحميل…</div>}>
+          <ImportArchive />
+        </Suspense>
+      </Card>
 
       {/* استخراج صور من Excel */}
       <Card>

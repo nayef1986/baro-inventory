@@ -711,10 +711,13 @@ export default function ReportsScreen({ products, periods, settings, images, onS
     <div className="space-y-3">
       <SectionHeader icon="📋" title="التقارير" />
 
+      {/* قائمة التقارير — عمود على الجوال، أعمدة على الشاشات الكبيرة */}
+      <div className="baro-grid">
+
       <div onClick={() => setView("ops")} style={{
         background:"linear-gradient(135deg,rgba(212,168,83,0.12),rgba(212,168,83,0.04))",
         border:"1px solid rgba(212,168,83,0.3)",borderRadius:"18px",padding:"18px",
-        cursor:"pointer",marginBottom:"10px",
+        cursor:"pointer",
       }}>
         <div style={{display:"flex",alignItems:"center",gap:"12px"}}>
           <span style={{fontSize:"28px"}}>⚡</span>
@@ -729,7 +732,7 @@ export default function ReportsScreen({ products, periods, settings, images, onS
       <div onClick={() => setView("monthly")} style={{
         background:"linear-gradient(135deg,rgba(99,102,241,0.1),rgba(99,102,241,0.04))",
         border:"1px solid rgba(99,102,241,0.3)",borderRadius:"18px",padding:"18px",
-        cursor:"pointer",marginBottom:"10px",
+        cursor:"pointer",
       }}>
         <div style={{display:"flex",alignItems:"center",gap:"12px"}}>
           <span style={{fontSize:"28px"}}>📅</span>
@@ -744,7 +747,7 @@ export default function ReportsScreen({ products, periods, settings, images, onS
       <div onClick={() => setView("season")} style={{
         background:"linear-gradient(135deg,rgba(16,185,129,0.12),rgba(16,185,129,0.03))",
         border:"1px solid rgba(16,185,129,0.3)",borderRadius:"18px",padding:"18px",
-        cursor:"pointer",marginBottom:"10px",
+        cursor:"pointer",
       }}>
         <div style={{display:"flex",alignItems:"center",gap:"12px"}}>
           <span style={{fontSize:"28px"}}>📊</span>
@@ -789,6 +792,7 @@ export default function ReportsScreen({ products, periods, settings, images, onS
         onClick={() => setView("top")}
       />
 
+      </div>
     </div>
   );
 }

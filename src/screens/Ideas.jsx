@@ -769,7 +769,7 @@ export default function IdeasScreen({ products = [], periods = [], settings = {}
     <>
       <style>{CSS}</style>
       <div className="ab1"/><div className="ab2"/>
-      <div style={{position:"relative",zIndex:1,minHeight:"100vh",padding:"20px 16px 48px",maxWidth:"440px",margin:"0 auto"}}>
+      <div className="baro-wrap" style={{position:"relative",zIndex:1,minHeight:"100vh",padding:"20px 16px 48px"}}>
 
         <div style={{marginBottom:"20px"}}>
           <h1 style={{fontSize:"30px",fontWeight:"900",color:"#ffffff",marginBottom:"5px"}}>مختبر الأفكار</h1>

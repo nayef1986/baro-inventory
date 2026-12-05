@@ -960,7 +960,7 @@ const TransferSection = memo(({ branch, products, periods, images, settings, onS
           <span className="text-xs text-slate-400">%</span>
         </div>
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍 بحث…" className="w-full bg-slate-700 border border-slate-600 text-slate-100 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-        <div className="space-y-2">
+        <div className="baro-grid">
           {facItems.map(p => {
             const soldOut = p.closing <= 0;
             const col = p.needTransfer ? "#ef4444" : p.hasSurplus ? "#22c55e" : "#64748b";
@@ -1044,7 +1044,7 @@ const TransferSection = memo(({ branch, products, periods, images, settings, onS
         </div>
       )}
       <div className="text-xs text-slate-500">{factories.length} مصنع في هذا الفرع</div>
-      <div className="space-y-2">
+      <div className="baro-grid">
         {factories.map(f => {
           const col = f.needCount > 0 ? "#ef4444" : "#22c55e";
           return (
@@ -1143,7 +1143,7 @@ const BranchSelector = memo(({ branches, periods, products, settings, onSelect, 
         </div>
       )}
       <div className="text-xs text-slate-500">{filtered.length} فرع</div>
-      <div className="space-y-2">
+      <div className="baro-grid">
         {filtered.map(({ branch, qty, rev, profit, perfLevel, barcodeQty }, i) => (
           <Card key={branch} onClick={() => onSelect(branch)} className="!p-3">
             <div className="flex items-center gap-2 mb-1.5">
